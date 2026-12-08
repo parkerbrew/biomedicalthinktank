@@ -2,7 +2,6 @@
    Clean neo-grotesk system: one family (Geist), light display weights, generous space,
    hairline structure, one accent. Motion: one hero load sequence, the shelf narrowing,
    funnel bars drawing in, pathway preview crossfade, page crossfade. All off under reduced motion. */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -562,3 +561,5 @@ fieldset[hidden] { display: none; }
 .hero { padding-bottom: clamp(56px, 7vw, 96px); }
 .section.band .layer:not(.alt) { background: #fff; }
 .exchange { align-items: start; }
+
+.links a { display: inline-block; padding: 8px 0; }
