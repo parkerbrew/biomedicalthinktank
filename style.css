@@ -563,3 +563,7 @@ fieldset[hidden] { display: none; }
 .exchange { align-items: start; }
 
 .links a { display: inline-block; padding: 8px 0; }
+
+/* v10 forms */
+.form-fallback{margin-top:14px;color:#4A5C61}
+.form-fallback a{color:inherit;text-decoration:underline}
