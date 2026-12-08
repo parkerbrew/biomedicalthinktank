@@ -43,7 +43,7 @@
     var typeRadios = form.querySelectorAll('input[name="partner_type"]');
     function showType(key) {
       var sets = form.querySelectorAll('fieldset[data-for]');
-      for (var s2 = 0; s2 < sets.length; s2++) sets[s2].hidden = sets[s2].getAttribute('data-for') !== key;
+      for (var s2 = 0; s2 < sets.length; s2++) { var off = sets[s2].getAttribute('data-for') !== key; sets[s2].hidden = off; sets[s2].disabled = off; }
     }
     typeRadios.forEach(function (r) {
       r.addEventListener('change', function () { showType(r.getAttribute('data-type')); });
@@ -53,6 +53,13 @@
       var pre = form.querySelector('input[name="partner_type"][data-type="' + m[1] + '"]');
       if (pre) { pre.checked = true; showType(m[1]); }
     }
+    var hiddenSets = form.querySelectorAll('fieldset[data-for][hidden]');
+    for (var h = 0; h < hiddenSets.length; h++) hiddenSets[h].disabled = true;
+    // Reset the button if the visitor comes back with the Back button
+    window.addEventListener('pageshow', function () {
+      var b = form.querySelector('button[type=submit]');
+      if (b) { b.disabled = false; b.textContent = 'Send'; }
+    });
     var err = form.querySelector('.form-error');
     form.addEventListener('submit', function (e) {
       var files = form.querySelectorAll('input[type=file]');
