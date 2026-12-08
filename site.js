@@ -63,7 +63,15 @@
     var err = form.querySelector('.form-error');
     var btn = form.querySelector('button[type=submit]');
     function fail(msg) {
-      err.textContent = msg;
+      var mail = form.getAttribute('data-email');
+      err.textContent = msg + ' ';
+      if (mail) {
+        var a = document.createElement('a');
+        a.href = 'mailto:' + mail; a.textContent = mail;
+        err.appendChild(document.createTextNode('You can also email us at '));
+        err.appendChild(a);
+        err.appendChild(document.createTextNode('.'));
+      }
       err.hidden = false;
       if (btn) { btn.disabled = false; btn.textContent = 'Send'; }
     }
@@ -97,10 +105,10 @@
             .then(function (r) { return r.json().then(function (j) { return r.ok ? { data: j.data || j } : { error: j.error || j }; }); });
       Promise.resolve(send).then(function (res) {
         if (res && !res.error) { location.href = next; return; }
-        var m2 = res && res.error && res.error.message ? ' (' + res.error.message + ')' : '';
-        fail('Something went wrong sending your form' + m2 + '. Please check your entries and try again, or email us at the address below.');
+        if (window.console && res && res.error) console.error('Form error:', res.error);
+        fail('Your form did not go through. Please check your entries and try again.');
       }).catch(function () {
-        fail('We could not reach our form service. Please try again in a minute, or email us at the address below.');
+        fail('Your form did not go through. Please try again in a minute.');
       });
     });
   }
