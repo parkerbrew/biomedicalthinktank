@@ -563,3 +563,12 @@ fieldset[hidden] { display: none; }
 .exchange { align-items: start; }
 
 .links a { display: inline-block; padding: 8px 0; }
+
+/* v10 forms */
+.form-fallback{margin-top:14px;color:#4A5C61}
+.form-fallback a{color:inherit;text-decoration:underline}
+.headshot{display:block;width:100%;max-width:280px}
+.headshot img{display:block;width:100%;height:auto;border-radius:50%}
+@media (max-width:860px){.headshot{max-width:200px}}
+.lead-card{grid-template-columns:280px minmax(0,1fr);gap:clamp(32px,5vw,64px)}
+@media (max-width:860px){.lead-card{grid-template-columns:1fr}}

@@ -40,7 +40,7 @@
   // Forms: partner-type questions, preselect from ?type=, file size check, single submit
   var form = document.querySelector('[data-form]');
   if (form) {
-    var typeRadios = form.querySelectorAll('input[name="partner_type"]');
+    var typeRadios = form.querySelectorAll('input[name="fi-radio-partner_type"]');
     function showType(key) {
       var sets = form.querySelectorAll('fieldset[data-for]');
       for (var s2 = 0; s2 < sets.length; s2++) { var off = sets[s2].getAttribute('data-for') !== key; sets[s2].hidden = off; sets[s2].disabled = off; }
@@ -50,7 +50,7 @@
     });
     var m = /[?&]type=([a-z]+)/.exec(location.search);
     if (m) {
-      var pre = form.querySelector('input[name="partner_type"][data-type="' + m[1] + '"]');
+      var pre = form.querySelector('input[name="fi-radio-partner_type"][data-type="' + m[1] + '"]');
       if (pre) { pre.checked = true; showType(m[1]); }
     }
     var hiddenSets = form.querySelectorAll('fieldset[data-for][hidden]');
@@ -61,20 +61,47 @@
       if (b) { b.disabled = false; b.textContent = 'Send'; }
     });
     var err = form.querySelector('.form-error');
+    var btn = form.querySelector('button[type=submit]');
+    function fail(msg) {
+      err.textContent = msg;
+      err.hidden = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Send'; }
+    }
     form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      err.hidden = true;
       var files = form.querySelectorAll('input[type=file]');
       for (var f = 0; f < files.length; f++) {
-        var max = Number(files[f].getAttribute('data-maxmb') || 10) * 1024 * 1024;
-        if (files[f].files[0] && files[f].files[0].size > max) {
-          e.preventDefault();
-          err.textContent = 'That file is larger than 10 MB. Attach a smaller PDF or Word file, or leave it off and mention it in your note.';
-          err.hidden = false;
+        var mb = Number(files[f].getAttribute('data-maxmb') || 25);
+        if (files[f].files[0] && files[f].files[0].size > mb * 1024 * 1024) {
+          fail('That file is larger than ' + mb + ' MB. Attach a smaller PDF or Word file, or leave it off and mention it in your note.');
           files[f].focus();
           return;
         }
       }
-      var btn = form.querySelector('button[type=submit]');
+      var next = form.getAttribute('data-next') || 'thanks.html';
+      var hp = form.querySelector('input[name="_honey"]');
+      if (hp && hp.value) { location.href = next; return; }
       if (btn) { btn.disabled = true; btn.textContent = 'Sending'; }
+      var fd = new FormData(form);
+      fd.delete('_honey');
+      // The backend accepts names with letters, numbers, spaces, periods, hyphens, underscores and straight apostrophes
+      var nm = fd.get('fi-sender-fullName');
+      if (typeof nm === 'string') {
+        fd.set('fi-sender-fullName', nm.replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[^\p{L}\p{M}\p{N} .'_-]/gu, ' ').replace(/\s+/g, ' ').trim());
+      }
+      var id = form.getAttribute('data-forminit');
+      var send = (window.Forminit)
+        ? new window.Forminit().submit(id, fd)
+        : fetch('https://forminit.com/f/' + id, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json().then(function (j) { return r.ok ? { data: j.data || j } : { error: j.error || j }; }); });
+      Promise.resolve(send).then(function (res) {
+        if (res && !res.error) { location.href = next; return; }
+        var m2 = res && res.error && res.error.message ? ' (' + res.error.message + ')' : '';
+        fail('Something went wrong sending your form' + m2 + '. Please check your entries and try again, or email us at the address below.');
+      }).catch(function () {
+        fail('We could not reach our form service. Please try again in a minute, or email us at the address below.');
+      });
     });
   }
 
