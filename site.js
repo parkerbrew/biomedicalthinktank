@@ -24,7 +24,7 @@
   for (var i = 0; i < years.length; i++) years[i].textContent = new Date().getFullYear();
 
   // Funnel bars draw in once, when they reach the viewport
-  var funnels = document.querySelectorAll('.funnel, .track-steps');
+  var funnels = document.querySelectorAll('.funnel, .track-steps, .steps4');
   if ('IntersectionObserver' in window && !reduce) {
     var fio = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -225,4 +225,5 @@
   else { run(1300); }
   var replay = shelf.querySelector('[data-replay]');
   if (replay) replay.addEventListener('click', function () { if (reduce2) { finalState(); } else { run(200); } });
+
 })();
