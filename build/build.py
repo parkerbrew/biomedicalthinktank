@@ -152,8 +152,8 @@ CTA = f'''<section class="cta"><div class="cta-inner">
 
 
 PATHS_DATA = [
- ('tech-transfer', 'Tech-transfer offices', 'Get more of your portfolio to market', 'Free portfolio sweeps and trained student teams that put your institution&#8217;s existing strengths to work on the technologies you want to move.', ['Free portfolio sweep of 20+ technologies', 'IP programming long before any agreement', 'No cost to get started']),
- ('departments', 'Departments and faculty', 'A plug-and-play venture program', 'A venture curriculum that runs as a cohort, a course, or modules inside your syllabus, with BMTT carrying delivery and sharing outcomes for your reporting.', ['Free mission-plan workshop', 'Course or syllabus modules', 'Outcome data for your reporting']),
+ ('tech-transfer', 'Tech-transfer offices', 'Get more of your portfolio to market', 'Free portfolio sweeps and trained student teams that put your institution&#8217;s existing strengths to work on the technologies you want to move.', ['A free sweep of your portfolio', 'IP programming long before any agreement', 'No cost to get started']),
+ ('departments', 'Departments and faculty', 'Research aimed at real needs', 'Students document clinical needs for your faculty to innovate around, and a venture curriculum runs as a cohort, a course, or modules inside your syllabus.', ['A pipeline of clinical needs for faculty', 'Course or syllabus modules', 'Outcome data for your reporting']),
  ('clinical', 'Clinical partners', 'Your priorities, worked by trained teams', 'Student teams that turn your unmet needs into scoped problems, market and IP analyses, and early prototypes, with early visibility into the results.', ['Needs assessments and landscape reports', 'Lean prototypes on selected needs', 'Pilot-site and advisory opportunities']),
  ('studios', 'Venture studios', 'Vetted deal flow', 'Validated, de-risked foundations built to your criteria, so you get deal flow without paying to source and de-risk it.', ['Foundations built to your checklist', 'Early access to matching foundations', 'Equity alignment with BMTT']),
  ('students', 'Students', 'Learn by building a company', 'Learn to find and scope clinical needs, test a lean prototype, and build a company around the strongest idea, with university technology and a venture studio behind you.', ['Free, for all years and majors', 'Undergraduate and graduate students', 'Inventorship and co-founder potential']),
@@ -294,8 +294,53 @@ ROUTER = [
 ]
 router = ''.join(f'<li class="{c}"><a href="{h}"><span class="ic">{ICON[i]}</span><span class="tx"><b>{t}</b><small>{d}</small></span><span class="go" aria-hidden="true">{ARROW}</span></a></li>' for h, t, d, i, c in ROUTER)
 
+
+WAYS_IC = {
+ 'need': ICON['clin'],
+ 'team': ICON['stud'],
+ 'venture': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-5 8 5v10z"/><path d="M10 20v-6h4v6"/></svg>',
+ 'ip': ICON['tt'],
+ 'fac': ICON['dept'],
+ 'lab': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+ 'mkt': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.2 3.7 5 3.7 8s-1.2 5.8-3.7 8M12 4C9.5 6.2 8.3 9 8.3 12s1.2 5.8 3.7 8"/></svg>',
+}
+def chip(k, label):
+    return f'<span class="chip"><span class="ci">{WAYS_IC[k]}</span>{label}</span>'
+ARR = '<span class="fa" aria-hidden="true">&#8595;</span>'
+WAYS = [
+ ('w1', 'Starts in the clinic', 'New ventures from unmet clinical needs',
+  'Students shadow clinicians and learn to extract unmet clinical needs. The strongest become new ventures, or get checked against the university&#8217;s IP for a technology that already fits.',
+  chip('need', 'Clinical need') + ARR + chip('team', 'Student team') + ARR + chip('venture', 'New venture'),
+  'Ventures built on demand that already exists'),
+ ('w2', 'Connects the two', 'A needs pipeline for your faculty',
+  'Students document distinct clinical needs and hand your faculty a pipeline of problems worth solving. Instead of science created for its own sake, then searching for a use, faculty innovate around needs we already know exist.',
+  chip('need', 'Clinical needs') + ARR + chip('fac', 'Your faculty') + ARR + chip('lab', 'Research aimed at a need'),
+  'Faculty research with a market waiting for it'),
+ ('w3', 'Starts in the portfolio', 'Student teams built around your IP',
+  'We take university IP directly and mobilize student teams around it. Funneling refines each technology toward its original goal, or carries it into markets its inventors never considered.',
+  chip('ip', 'University IP') + ARR + chip('team', 'Student team') + ARR + '<span class="fork">' + chip('venture', 'Original goal') + '<span class="or">or</span>' + chip('mkt', 'New market') + '</span>',
+  'Dormant IP licensed and launched'),
+]
+ways_cards = ''.join(f'''<article class="way {c}">
+      <div class="way-k">{k}</div>
+      <h3>{t}</h3>
+      <div class="flow" aria-hidden="true">{fl}</div>
+      <p>{d}</p>
+      <p class="way-out"><span>Result</span>{o}</p>
+    </article>''' for c, k, t, d, fl, o in WAYS)
+THREE_WAYS = f'''<section class="section ways-sec" id="three-ways">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Three ways we put a university&#8217;s talent to work.</h2>
+      <p class="lead">Some ventures start at the bedside. Some start in the patent portfolio. The most interesting connect the two. Every model runs on the students, faculty, and clinicians a university already has.</p>
+    </div>
+    <div class="spectrum" aria-hidden="true"><span>Clinical need</span><i></i><span>University IP</span></div>
+    <div class="ways3">{ways_cards}</div>
+  </div>
+</section>'''
+
 STEPS = [
-    ('Find', 'Students learn to spot unmet needs in clinical settings, and teams screen 20 or more university technologies.'),
+    ('Find', 'Students extract unmet needs in clinical settings, or teams take on technologies from the university&#8217;s portfolio.'),
     ('Scope', 'The strongest ideas become problem statements, backed by market analysis and interviews with clinicians and buyers.'),
     ('Build lean', 'Teams test cheap prototypes and MVPs, and clear a gate review before each step forward.'),
     ('Launch', 'Each validated venture is co-founded with students, built in-house, or fed to a partner studio.'),
@@ -348,15 +393,16 @@ home = f'''<section class="hero">
         <p>Students spot real problems and build credible early prototypes every year. When the semester ends or the student graduates, the work usually stops.</p>
       </article>
     </div>
-    <p class="statement-end">BMTT gives that work somewhere to go, using the students, faculty, and clinicians a university already has.</p>
   </div>
 </section>
 
-<section class="section">
+{THREE_WAYS}
+
+<section class="section band">
   <div class="wrap">
     <div class="section-head">
       <h2>How a venture moves through BMTT.</h2>
-      <p class="lead">One studio, four steps, whether a team starts from a patent or a problem seen at the bedside.</p>
+      <p class="lead">Whichever way a team starts, it moves through the same four steps.</p>
     </div>
     <ol class="steps4">{steps}</ol>
     <p class="more"><a class="textlink" href="model.html">See the full model, gates, and FAQ</a></p>
@@ -379,7 +425,6 @@ home = f'''<section class="hero">
       <div class="facts">
         <div class="fact f1"><b>100+</b><span>conversations with venture studios before launch</span></div>
         <div class="fact f2"><b>200+</b><span>students joined the pilot in its first few months</span></div>
-        <div class="fact f3"><b>6</b><span>venture firms Parker has worked with</span></div>
       </div>
       <p class="more"><a class="textlink" href="team.html">Meet the team</a></p>
     </div>
@@ -409,7 +454,7 @@ page('index.html', 'Biomedical Think-Tank | University venture studio for health
 STAGES = [
     ('Recruit and form', 'Bring in undergraduate and graduate students across all years, along with first-time founders and interested faculty, and form teams of three to five across engineering, business, and health.', 'A committed team', 'BMTT recruiting and the program'),
     ('Learn the fundamentals', 'Early modules teach every team to find and scope a clinical need, and to read and pressure-test a patent on its own. Both are taught skills the team keeps.', 'A shared vocabulary and scoring rubric', 'The program'),
-    ('Source the opportunity', 'Teams start from one of two directions. Some screen 20+ technologies from a partner tech-transfer office and write a one-page market read on each. Others source clinical needs through shadowing and outreach and scope each into a problem statement.', 'Market one-pagers or problem statements', 'The team, reviewed by BMTT'),
+    ('Source the opportunity', 'Teams start from either end. Some take on a slate of technologies from a partner tech-transfer office and write a one-page market read on each. Others source clinical needs through shadowing and outreach and scope each into a problem statement.', 'Market one-pagers or problem statements', 'The team, reviewed by BMTT'),
     ('Build from the problem', 'Teams learn market analysis and segmentation, shape the technology or the need into a solution, and test it with a lean prototype or MVP.', 'A problem brief and a first prototype', 'The team, coached by BMTT'),
     ('Converge', 'Each team commits to the venture it is best positioned to build, weighed against market demand first, then its own skills, goals, timeline, and resources.', 'A go decision with rationale', 'The team, confirmed at a gate'),
     ('De-risk to fundable', 'The venture moves from patent or problem statement to a fundable foundation: IP path, customer evidence, regulatory read, and a build plan.', 'The foundation package', 'The team, with BMTT as institutional co-founder'),
@@ -477,12 +522,14 @@ model = f'''<section class="page-hero">
     <h1>From a patent or a clinical need to a fundable company.</h1>
     <p class="lead">BMTT pairs a self-paced program with a hands-on studio. The program teaches student teams, undergraduate and graduate, to find clinical needs and vet university IP. The studio works directly with each team at every gate and stays with the ventures that come out.</p>
     <nav class="jump" aria-label="On this page">
-      <a href="#layers">Program and studio</a><a href="#stages">The seven stages</a><a href="#screening">Screening</a><a href="#gates">Gate reviews</a><a href="#routes">Where ventures go</a><a href="#studio-model">Why a studio</a><a href="#faq">FAQ</a><a href="students.html">For students</a>
+      <a href="#three-ways">Three ways in</a><a href="#layers">Program and studio</a><a href="#stages">The seven stages</a><a href="#screening">Screening</a><a href="#gates">Gate reviews</a><a href="#routes">Where ventures go</a><a href="#studio-model">Why a studio</a><a href="#faq">FAQ</a><a href="students.html">For students</a>
     </nav>
    </div>
    <div class="hero-fig">{FIG1}</div>
   </div>
 </section>
+
+{THREE_WAYS}
 
 <section class="section band" id="layers">
   <div class="wrap">
@@ -644,12 +691,12 @@ partners = f'''<section class="page-hero">
   <section class="partner" id="tech-transfer">
     <div class="partner-side">
       <h2>Tech-transfer offices</h2>
-      <p>We help your office move more of its portfolio to market by putting your institution&#8217;s existing strengths to work: its students, faculty, clinical relationships, and alumni network. The companies and the credit stay with your community.</p>
+      <p>We help your office move more of its portfolio to market by putting your institution&#8217;s existing strengths to work: its students, faculty, clinical relationships, and alumni network. Student teams carry your technologies toward their original goal or into markets no one has looked at, and the clinical needs our students surface get checked against your portfolio. The companies and the credit stay with your community.</p>
       <a class="btn btn-primary" href="partner-interest.html?type=university">Request a portfolio sweep</a>
     </div>
     <div>
       {exchange(['A non-confidential list of available technologies', 'A point of contact in your office', 'Openness to student-led licensing conversations'],
-                ['A free portfolio sweep: a market read on 20+ of your available technologies', 'Trained student teams working your portfolio', 'IP programming for students long before any agreement is negotiated, so licensing conversations start better informed', 'Spinouts and outcomes you can report'])}</div>
+                ['A free sweep of your portfolio, with a market read on the technologies that show promise', 'Trained student teams working your portfolio', 'IP programming for students long before any agreement is negotiated, so licensing conversations start better informed', 'Spinouts and outcomes you can report'])}</div>
   </section>
 
   <section class="partner" id="departments">
@@ -660,7 +707,7 @@ partners = f'''<section class="page-hero">
     </div>
     <div>
       {exchange(['A faculty champion', 'Access to students in biomedical engineering, engineering, business, and pre-health', 'A semester window for a cohort or course'],
-                ['A free mission-plan workshop or virtual guest lecture', 'Plug-and-play options: an extracurricular cohort, a full course, or modules that slot into an existing syllabus', 'Aggregate data for your reporting: participation, milestones, and outcomes', 'Shared wins: ventures, patents, publications, and awards your department can point to', 'Student benefits you can use as recruiting assets for prospective students', 'A route for capstone and senior design projects to continue as ventures'])}
+                ['A pipeline of distinct clinical needs, documented by students, for your faculty to innovate around', 'A free mission-plan workshop or virtual guest lecture', 'Plug-and-play options: an extracurricular cohort, a full course, or modules that slot into an existing syllabus', 'Aggregate data for your reporting: participation, milestones, and outcomes', 'Shared wins: ventures, patents, publications, and awards your department can point to', 'Student benefits you can use as recruiting assets for prospective students', 'A route for capstone and senior design projects to continue as ventures'])}
     </div>
   </section>
 
