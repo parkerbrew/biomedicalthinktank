@@ -286,11 +286,11 @@ ICON = {
  'stud': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 14.3c.6-.2 1.3-.3 2-.3 2.5 0 4 1.7 4 4.5"/></svg>',
 }
 ROUTER = [
-    ('partners.html#tech-transfer', 'I work in tech transfer', 'Move more of your portfolio', 'tt', 'c1'),
+    ('partners.html#tech-transfer', 'I work in tech transfer', 'Portfolio sweeps and student teams', 'tt', 'c1'),
     ('partners.html#departments', 'I teach or run a program', 'A venture course, ready to run', 'dept', 'c2'),
-    ('partners.html#clinical', 'I work in a hospital or clinic', 'Get your unmet needs worked', 'clin', 'c3'),
+    ('partners.html#clinical', 'I work in a hospital or clinic', 'Unmet needs, worked by trained teams', 'clin', 'c3'),
     ('partners.html#studios', 'I run a studio or invest', 'Vetted, de-risked deal flow', 'studio', 'c4'),
-    ('students.html', 'I am a student', 'Build a company while you study', 'stud', 'c5'),
+    ('students.html', 'I am a student', 'Free, any year or major', 'stud', 'c5'),
 ]
 router = ''.join(f'<li class="{c}"><a href="{h}"><span class="ic">{ICON[i]}</span><span class="tx"><b>{t}</b><small>{d}</small></span><span class="go" aria-hidden="true">{ARROW}</span></a></li>' for h, t, d, i, c in ROUTER)
 
