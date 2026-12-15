@@ -71,7 +71,7 @@ FOOTER = f'''<footer class="site-footer">
     </div>
   </div>
 </footer>
-<script src="site.js?v=21" defer></script>'''
+<script src="site.js?v=22" defer></script>'''
 
 def page(fname, title, desc, body, extra_head=''):
     full_title = title if fname == 'index.html' else f'{title} | Biomedical Think-Tank'
@@ -102,7 +102,7 @@ def page(fname, title, desc, body, extra_head=''):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap">
 <script>document.documentElement.className+=" js"</script>
-<link rel="stylesheet" href="style.css?v=21">{extra_head}
+<link rel="stylesheet" href="style.css?v=22">{extra_head}
 </head>
 <body>
 {header(fname)}
@@ -171,7 +171,7 @@ def _d(n):  # stagger helper for the draw-on sequence
     return f' style="--d:{n:.2f}s"'
 
 FIG1 = f'''<figure class="fig" aria-labelledby="fig1-cap">
-  <svg viewBox="0 0 480 560" role="img" aria-labelledby="fig1-t fig1-d">
+  <svg viewBox="0 0 500 566" role="img" aria-labelledby="fig1-t fig1-d">
     <title id="fig1-t">How BMTT works, drawn as a patent figure</title>
     <desc id="fig1-d">An unmet clinical need and a university patent feed a trained student team. The team passes a gate review, and each validated venture goes one of three ways: co-founded with students, built in-house, or fed to a partner studio.</desc>
     <defs>
@@ -237,39 +237,62 @@ FIG1 = f'''<figure class="fig" aria-labelledby="fig1-cap">
       <path d="M372 497 H416 M406 487 L416 497 L406 507" pathLength="1"{_d(2.3)}/>
     </g>
 
-    <!-- reference numerals with leader lines -->
-    <g class="refs">
-      <path d="M40 34 L22 18"/><text x="4" y="14">102</text>
-      <path d="M432 54 L452 38"/><text x="450" y="32">104</text>
-      <path d="M340 254 L382 254"/><text x="388" y="259">110</text>
-      <path d="M274 368 L318 368"/><text x="324" y="373">120</text>
-      <path d="M58 530 L50 548"/><text x="34" y="558">130</text>
-      <path d="M240 530 L240 546"/><text x="227" y="558">132</text>
-      <path d="M422 530 L430 548"/><text x="418" y="558">134</text>
+    <!-- labels sit beside what they name -->
+    <g class="labels">
+      <text x="40" y="22"><tspan class="n">102</tspan> Clinical need</text>
+      <text x="288" y="16"><tspan class="n">104</tspan> University patent</text>
+      <text x="352" y="259"><tspan class="n">110</tspan> Student team</text>
+      <text x="286" y="373"><tspan class="n">120</tspan> Gate review</text>
+      <text x="96" y="552" text-anchor="middle"><tspan class="n">130</tspan> Co-found</text>
+      <text x="240" y="552" text-anchor="middle"><tspan class="n">132</tspan> Build in-house</text>
+      <text x="384" y="552" text-anchor="middle"><tspan class="n">134</tspan> Partner studio</text>
     </g>
   </svg>
-  <figcaption id="fig1-cap">
-    <span class="fig-no">FIG. 1</span>
-    <dl class="legend">
-      <div><dt>102</dt><dd>An unmet clinical need</dd></div>
-      <div><dt>104</dt><dd>A university patent</dd></div>
-      <div><dt>110</dt><dd>A trained student team</dd></div>
-      <div><dt>120</dt><dd>Gate review</dd></div>
-      <div><dt>130</dt><dd>Co-founded with students</dd></div>
-      <div><dt>132</dt><dd>Built in-house</dd></div>
-      <div><dt>134</dt><dd>Fed to a partner studio</dd></div>
-    </dl>
-  </figcaption>
+  <figcaption id="fig1-cap"><span class="fig-no">FIG. 1</span> A clinical need or a university patent becomes a student team&#8217;s venture. After a gate review, each venture takes one of three routes.</figcaption>
 </figure>'''
 
+TECH = ['Surface-eroding implant', 'Drug-eluting coating', 'Wearable ECG patch', 'Microfluidic assay',
+        'Catheter tip sensor', 'Wound-healing hydrogel', 'Neonatal vitals monitor', 'Resorbable bone scaffold',
+        'Point-of-care sepsis test', 'Ophthalmic drug insert', 'Smart inhaler module', 'Portable ultrasound array',
+        'Glucose-sensing ink', 'Surgical retractor redesign', 'Targeted nanoparticle', 'Fall-risk algorithm',
+        'Dialysis access graft', 'Bioabsorbable bone screw', 'Stroke rehab orthosis', 'Antimicrobial suture',
+        'Imaging contrast agent', 'Tremor-damping glove', 'Biopsy needle guide', 'Sleep apnea sensor']
+SHORT = [2, 5, 8, 13, 16]
+PICK = 8
+tiles = ''.join(f'<div class="tile"><b>T-{i+1:02d}</b><span>{t}</span></div>' for i, t in enumerate(TECH))
+SHELF = f'''<figure class="shelf rise d3" data-shelf data-short="{','.join(map(str, SHORT))}" data-pick="{PICK}" aria-label="Illustration: one student team screens 24 university technologies, writes a market read on each, shortlists five, and builds around its best fit. Many teams screen in parallel.">
+      <div class="shelf-top">
+        <span class="shelf-title">One team&#8217;s slate</span>
+        <span class="shelf-count">24 technologies</span>
+      </div>
+      <div class="shelf-grid" aria-hidden="true">{tiles}</div>
+      <figcaption class="shelf-cap" data-step="0">
+        <div class="cap-top">
+          <ol class="cap-steps" aria-hidden="true"><li></li><li></li><li></li></ol>
+          <span class="cap-n">Step 1 of 3</span>
+          <button type="button" data-replay>Replay</button>
+        </div>
+        <p class="cap-text" aria-live="polite">A one-page market memo on every technology</p>
+        <p class="cap-sub">Many teams can screen a portfolio in parallel.</p>
+      </figcaption>
+    </figure>'''
+
+# audience icons (24px line icons, one per route)
+ICON = {
+ 'tt': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="11" cy="12" r="2.5"/><path d="M13.5 12H17M9 17h8"/></svg>',
+ 'dept': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5"/></svg>',
+ 'clin': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 13h3l1.5-3 2 6 1.5-3H18"/></svg>',
+ 'studio': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="9" height="9" rx="1.5"/><path d="M12 12.5h8M17 9.5l3 3-3 3"/></svg>',
+ 'stud': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 14.3c.6-.2 1.3-.3 2-.3 2.5 0 4 1.7 4 4.5"/></svg>',
+}
 ROUTER = [
-    ('partners.html#tech-transfer', 'I work in tech transfer'),
-    ('partners.html#departments', 'I teach or run a program'),
-    ('partners.html#clinical', 'I work in a hospital or clinic'),
-    ('partners.html#studios', 'I run a studio or invest'),
-    ('students.html', 'I am a student'),
+    ('partners.html#tech-transfer', 'I work in tech transfer', 'Move more of your portfolio', 'tt', 'c1'),
+    ('partners.html#departments', 'I teach or run a program', 'A venture course, ready to run', 'dept', 'c2'),
+    ('partners.html#clinical', 'I work in a hospital or clinic', 'Get your unmet needs worked', 'clin', 'c3'),
+    ('partners.html#studios', 'I run a studio or invest', 'Vetted, de-risked deal flow', 'studio', 'c4'),
+    ('students.html', 'I am a student', 'Build a company while you study', 'stud', 'c5'),
 ]
-router = ''.join(f'<li><a href="{h}">{t}<span class="go" aria-hidden="true">{ARROW}</span></a></li>' for h, t in ROUTER)
+router = ''.join(f'<li class="{c}"><a href="{h}"><span class="ic">{ICON[i]}</span><span class="tx"><b>{t}</b><small>{d}</small></span><span class="go" aria-hidden="true">{ARROW}</span></a></li>' for h, t, d, i, c in ROUTER)
 
 STEPS = [
     ('Find', 'Students learn to spot unmet needs in clinical settings, and teams screen 20 or more university technologies.'),
@@ -277,7 +300,13 @@ STEPS = [
     ('Build lean', 'Teams test cheap prototypes and MVPs, and clear a gate review before each step forward.'),
     ('Launch', 'Each validated venture is co-founded with students, built in-house, or fed to a partner studio.'),
 ]
-steps = ''.join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in STEPS)
+STEP_IC = [
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V12M12 12L5 5M12 12l7-7M12 12V4"/><circle cx="12" cy="20" r="1.5"/></svg>',
+]
+steps = ''.join(f'<li><span class="sic">{STEP_IC[n]}</span><h3>{t}</h3><p>{d}</p></li>' for n, (t, d) in enumerate(STEPS))
 
 home = f'''<section class="hero">
   <div class="wrap hero-grid">
@@ -285,7 +314,7 @@ home = f'''<section class="hero">
       <h1 class="rise">Turning university IP into healthcare companies.</h1>
       <p class="lead rise d1">BMTT is a venture studio that works with universities. We train students to find unmet clinical needs and vet university patents, then build the strongest ideas into companies.</p>
     </div>
-    <div class="hero-fig">{FIG1}</div>
+    <div class="hero-fig">{SHELF}</div>
     <div class="router rise d2">
       <p class="router-q">Find your starting point</p>
       <ul>{router}</ul>
@@ -296,15 +325,28 @@ home = f'''<section class="hero">
 <section class="section band statement-sec">
   <div class="wrap">
     <p class="statement">Universities are full of ideas that could become companies. Most stall in a patent portfolio or leave with a graduating class.</p>
-    <div class="twin">
-      <div>
+    <div class="pcards">
+      <article class="pcard pc-tt">
+        <svg class="pviz" viewBox="0 0 320 110" aria-hidden="true">
+          {''.join(f'<rect x="{10+i*25}" y="{30 if i%3 else 24}" width="17" height="{56 if i%3 else 62}" rx="2" class="{"lit" if i==7 else "doc"}"/>' for i in range(12))}
+          <path d="M4 88 H316" class="shelfline"/>
+          <text x="194" y="16" text-anchor="middle" class="hi">Licensed</text>
+          <text x="10" y="106">Available technologies on the shelf</text>
+        </svg>
         <h2 class="h3">In the tech-transfer office</h2>
-        <p>Research universities file hundreds of patents, and only a small share are ever licensed. The technology is rarely the problem; moving it takes people, time, and a team willing to build.</p>
-      </div>
-      <div>
+        <p>Research universities file hundreds of patents, and only a small share are ever licensed. The technology is rarely the problem. Moving it takes people, time, and a team willing to build.</p>
+      </article>
+      <article class="pcard pc-st">
+        <svg class="pviz" viewBox="0 0 320 110" aria-hidden="true">
+          <path d="M20 58 H230" class="tl"/><path d="M230 58 H312" class="tl dash"/>
+          <circle cx="20" cy="58" r="6" class="dot"/><circle cx="90" cy="58" r="6" class="dot"/><circle cx="160" cy="58" r="6" class="dot"/><circle cx="230" cy="58" r="8" class="end"/>
+          <text x="20" y="88" text-anchor="middle">Need</text><text x="90" y="88" text-anchor="middle">Prototype</text><text x="160" y="88" text-anchor="middle">Pitch</text>
+          <text x="230" y="32" text-anchor="middle" class="hi">Semester ends</text>
+          <text x="290" y="88" text-anchor="middle">?</text>
+        </svg>
         <h2 class="h3">In classrooms, labs, and clinics</h2>
         <p>Students spot real problems and build credible early prototypes every year. When the semester ends or the student graduates, the work usually stops.</p>
-      </div>
+      </article>
     </div>
     <p class="statement-end">BMTT gives that work somewhere to go, using the students, faculty, and clinicians a university already has.</p>
   </div>
@@ -321,15 +363,24 @@ home = f'''<section class="hero">
   </div>
 </section>
 
-<section class="section band founder-sec">
+<section class="section founder-sec">
   <div class="wrap founder">
-    <picture class="headshot"><source srcset="parker-brewster.webp" type="image/webp"><img src="parker-brewster.png" alt="Parker Brewster" width="480" height="480" loading="lazy" decoding="async"></picture>
-    <div class="founder-note">
-      <h2>Why I started BMTT.</h2>
-      <p>I was pre-med in high school, shadowing physicians, when I started my first company: a medical device built around an alternative to angioplasty. I carried it through accelerators in college, and it led me into venture capital. Along the way I kept seeing the same thing. Good ideas from students and labs were sitting on a shelf because no one was set up to carry them forward.</p>
-      <p>BMTT is built to carry them. We teach students the translational work by doing it, put a studio behind them, and keep their ideas moving whether or not they stay on. I wrote <em>From Shelf to Startup</em> to share the method. BMTT is where we put it to work.</p>
+    <div class="founder-side">
+      <picture class="headshot"><source srcset="parker-brewster.webp" type="image/webp"><img src="parker-brewster.png" alt="Parker Brewster" width="480" height="480" loading="lazy" decoding="async"></picture>
       <p class="sig">Parker Brewster, PhD<span>Founder and CEO</span></p>
       <ul class="creds"><li>PhD, Biomedical Engineering</li><li>Former NIH NCATS fellow</li><li>Seven-plus years in venture</li><li>Author, <em>From Shelf to Startup</em></li></ul>
+    </div>
+    <div class="founder-note">
+      <h2>Why I started BMTT.</h2>
+      <p>In high school I was aggressively pre-med, shadowing physicians every chance I got. One day a surgeon complained about angioplasty, and I went home and sketched twenty different ways to do it better. That became my first startup, and it taught me I loved translational science more than the practice of medicine. I pushed it through accelerators in college, ended up in venture capital, and stayed in venture through a master&#8217;s and a PhD, working with six different firms.</p>
+      <p>When the venture studio model took off, I called studio founders around the world to learn what to build and what to avoid. They kept telling me the same thing: finding good ventures was their bottleneck. They were paying entrepreneurs-in-residence real salaries to source a handful of ideas, while senior design classes were producing potentially life-saving projects every year that went nowhere.</p>
+      <blockquote class="pull">Students are always asked whether they want industry or academia. Almost no one asks them about startups.</blockquote>
+      <p>Only a small share of students ever see themselves as founders. BMTT is built around that. We push students to found, and we co-found with the ones who do. When others head to medical school, a PhD, or industry, the experience goes with them and their ideas keep moving instead of collecting dust.</p>
+      <div class="facts">
+        <div class="fact f1"><b>100+</b><span>conversations with venture studios before launch</span></div>
+        <div class="fact f2"><b>200+</b><span>students joined the pilot in its first few months</span></div>
+        <div class="fact f3"><b>6</b><span>venture firms Parker has worked with</span></div>
+      </div>
       <p class="more"><a class="textlink" href="team.html">Meet the team</a></p>
     </div>
   </div>
@@ -400,7 +451,7 @@ FAQ_LD = '<script type="application/ld+json">' + __import__('json').dumps({
 }) + '</script>'
 
 FIG2 = '''<figure class="fig fig2" aria-labelledby="fig2-cap">
-  <svg viewBox="0 0 380 380" role="img" aria-labelledby="fig2-t">
+  <svg viewBox="0 0 400 380" role="img" aria-labelledby="fig2-t">
     <title id="fig2-t">One team's screening funnel: twenty-plus options narrow to a shortlist, then to one venture, then a company.</title>
     <defs><marker id="arw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" class="arw"/></marker>
     <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="hatch"/></pattern></defs>
@@ -411,22 +462,14 @@ FIG2 = '''<figure class="fig fig2" aria-labelledby="fig2-cap">
     <g class="obj"><rect x="140" y="220" width="100" height="48" rx="24"/><circle cx="170" cy="240" r="6"/><path d="M160 260 C160 250 180 250 180 260"/><circle cx="190" cy="239" r="6"/><path d="M180 259 C180 249 200 249 200 259"/><circle cx="210" cy="240" r="6"/><path d="M200 260 C200 250 220 250 220 260"/></g>
     <path class="flow" d="M190 268 V298" marker-end="url(#arw2)"/>
     <g class="obj"><path d="M156 362 V324 L190 302 L224 324 V362 Z"/><path d="M156 362 V324 L190 302 L224 324 V362 Z" fill="url(#hatch2)" class="nostroke"/><rect x="181" y="338" width="18" height="24" class="solidbg"/></g>
-    <g class="refs">
-      <path d="M342 34 L356 20"/><text x="346" y="14">200</text>
-      <path d="M272 163 L300 163"/><text x="306" y="168">210</text>
-      <path d="M240 244 L268 244"/><text x="274" y="249">220</text>
-      <path d="M224 340 L252 340"/><text x="258" y="345">230</text>
+    <g class="labels">
+      <text x="30" y="20"><tspan class="n">200</tspan> 20+ options screened</text>
+      <text x="282" y="168"><tspan class="n">210</tspan> Shortlist</text>
+      <text x="250" y="249"><tspan class="n">220</tspan> Team commits</text>
+      <text x="234" y="345"><tspan class="n">230</tspan> Company</text>
     </g>
   </svg>
-  <figcaption id="fig2-cap">
-    <span class="fig-no">FIG. 2</span>
-    <dl class="legend">
-      <div><dt>200</dt><dd>20+ technologies or needs, screened</dd></div>
-      <div><dt>210</dt><dd>A shortlist, analyzed in depth</dd></div>
-      <div><dt>220</dt><dd>The team commits to one venture</dd></div>
-      <div><dt>230</dt><dd>A company</dd></div>
-    </dl>
-  </figcaption>
+  <figcaption id="fig2-cap"><span class="fig-no">FIG. 2</span> One team&#8217;s funnel: a wide slate narrows to a shortlist, then to the venture the team builds.</figcaption>
 </figure>'''
 model = f'''<section class="page-hero">
   <div class="wrap page-hero-grid">
@@ -437,7 +480,7 @@ model = f'''<section class="page-hero">
       <a href="#layers">Program and studio</a><a href="#stages">The seven stages</a><a href="#screening">Screening</a><a href="#gates">Gate reviews</a><a href="#routes">Where ventures go</a><a href="#studio-model">Why a studio</a><a href="#faq">FAQ</a><a href="students.html">For students</a>
     </nav>
    </div>
-   <div class="hero-fig">{FIG2}</div>
+   <div class="hero-fig">{FIG1}</div>
   </div>
 </section>
 
@@ -492,6 +535,7 @@ model = f'''<section class="page-hero">
       <div class="stack">
         <p>The unit of work is a one-page market read on each technology, written to the same template every time. Teams and BMTT review the slate together, narrow it to a shortlist, then to one, against the same rubric the receiving studios use. Across a cohort, many teams screen in parallel, and a technology one team passes on can become another team&#8217;s venture.</p>
         
+        {FIG2}
         <p>The funnel runs in both directions. Teams can also start from problems they see in clinical settings, check those needs against available university IP, and de-risk a solution through analysis and customer discovery.</p>
       </div>
       <div class="memo">

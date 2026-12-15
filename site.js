@@ -24,7 +24,7 @@
   for (var i = 0; i < years.length; i++) years[i].textContent = new Date().getFullYear();
 
   // Funnel bars draw in once, when they reach the viewport
-  var funnels = document.querySelectorAll('.funnel, .track-steps');
+  var funnels = document.querySelectorAll('.funnel, .track-steps, .steps4');
   if ('IntersectionObserver' in window && !reduce) {
     var fio = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -131,5 +131,99 @@
     });
     show(0);
   }
+
+  // Hero shelf: one team's slate, told in three paced steps.
+  // 1. every technology gets a memo (tiles check off one by one)
+  // 2. a shortlist gets deeper market work
+  // 3. the team builds on its best fit; many teams can screen in parallel
+  var shelf = document.querySelector('[data-shelf]');
+  if (!shelf) return;
+  var tiles = Array.prototype.slice.call(shelf.querySelectorAll('.tile'));
+  var cap = shelf.querySelector('.shelf-cap');
+  var capText = shelf.querySelector('.cap-text');
+  var capN = shelf.querySelector('.cap-n');
+  var count = shelf.querySelector('.shelf-count');
+  var shortlist = (shelf.getAttribute('data-short') || '').split(',').map(Number);
+  var pick = Number(shelf.getAttribute('data-pick'));
+  var timers = [];
+  var TEXT = [
+    'A one-page market memo on every technology',
+    'A shortlist gets deeper market work',
+    'This team builds a company around its best fit'
+  ];
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearAll() { timers.forEach(clearTimeout); timers = []; }
+  function visible(t) { return t.offsetParent !== null; }
+
+  function caption(step, instant) {
+    cap.setAttribute('data-step', String(step));
+    capN.textContent = 'Step ' + Math.max(step, 1) + ' of 3';
+    var txt = TEXT[Math.max(step, 1) - 1];
+    if (instant) { capText.textContent = txt; return; }
+    capText.classList.add('out');
+    later(function () {
+      capText.textContent = txt;
+      capText.classList.remove('out');
+      cap.classList.add('flash');
+      later(function () { cap.classList.remove('flash'); }, 700);
+    }, 250);
+  }
+  function reset() {
+    clearAll();
+    tiles.forEach(function (t) { t.className = 'tile'; });
+    cap.setAttribute('data-step', '0');
+    capN.textContent = 'Step 1 of 3';
+    capText.textContent = TEXT[0];
+    capText.classList.remove('out');
+    count.classList.remove('live');
+    count.textContent = tiles.filter(visible).length + ' technologies';
+  }
+  function finalState() {
+    tiles.forEach(function (t, i) { t.className = 'tile ' + (i === pick ? 'pick' : 'filed dim'); });
+    caption(3, true);
+    count.textContent = tiles.filter(visible).length + ' memos written';
+  }
+
+  function run(delay) {
+    reset();
+    var shown = tiles.filter(visible);
+    var STEP = 95;
+    // Step 1: memos, one tile at a time
+    later(function () { caption(1); count.classList.add('live'); }, delay);
+    shown.forEach(function (t, i) {
+      later(function () {
+        t.classList.add('scan');
+        count.textContent = (i + 1) + ' of ' + shown.length + ' memos written';
+      }, delay + 500 + i * STEP);
+      later(function () { t.classList.remove('scan'); t.classList.add('filed'); }, delay + 500 + i * STEP + 260);
+    });
+    var t2 = delay + 500 + shown.length * STEP + 1300;
+    // Step 2: shortlist
+    later(function () {
+      caption(2);
+      count.textContent = shortlist.length + ' shortlisted';
+      tiles.forEach(function (t, i) { if (shortlist.indexOf(i) === -1) t.classList.add('dim'); });
+    }, t2);
+    shortlist.forEach(function (idx, k) {
+      later(function () { tiles[idx].classList.remove('filed'); tiles[idx].classList.add('short'); }, t2 + 350 + k * 160);
+    });
+    // Step 3: the pick
+    var t3 = t2 + 350 + shortlist.length * 160 + 2200;
+    later(function () {
+      caption(3);
+      count.textContent = shown.length + ' memos written';
+      shortlist.forEach(function (idx) { if (idx !== pick) { tiles[idx].classList.remove('short'); tiles[idx].classList.add('filed', 'dim'); } });
+      tiles[pick].classList.remove('short', 'dim', 'filed');
+      tiles[pick].classList.add('pick');
+      count.classList.remove('live');
+    }, t3);
+  }
+
+  var reduce2 = reduce;
+  if (reduce2) { finalState(); }
+  else { run(1300); }
+  var replay = shelf.querySelector('[data-replay]');
+  if (replay) replay.addEventListener('click', function () { if (reduce2) { finalState(); } else { run(200); } });
 
 })();
