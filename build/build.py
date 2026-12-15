@@ -71,7 +71,7 @@ FOOTER = f'''<footer class="site-footer">
     </div>
   </div>
 </footer>
-<script src="site.js?v=22" defer></script>'''
+<script src="site.js?v=23" defer></script>'''
 
 def page(fname, title, desc, body, extra_head=''):
     full_title = title if fname == 'index.html' else f'{title} | Biomedical Think-Tank'
@@ -102,7 +102,7 @@ def page(fname, title, desc, body, extra_head=''):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap">
 <script>document.documentElement.className+=" js"</script>
-<link rel="stylesheet" href="style.css?v=22">{extra_head}
+<link rel="stylesheet" href="style.css?v=23">{extra_head}
 </head>
 <body>
 {header(fname)}
