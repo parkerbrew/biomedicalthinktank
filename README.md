@@ -28,7 +28,14 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-After changing `style.css` or `site.js`, bump the `?v=` number on both links in `build/build.py` (search for `style.css?v=`) so visitors do not get a cached copy.
+After changing `style.css` or `site.js`, bump `V` near the top of `build/build.py` so visitors do not get a cached copy.
+
+## Design system
+
+- Type: Libre Franklin for headings and interface text, Source Serif 4 for reading text (both from Google Fonts).
+- Color: teal marks the clinic side of the model, blue marks the portfolio side, deep ink (`#0B2A33`) carries structure. Tokens are at the top of `style.css`.
+- Shapes: 3px corners, solid color bands, 2px ink rules above section headings. No pills, no drop shadows.
+- The How it works map is drawn at 1120px and scaled to fit by `site.js`; below 900px a stacked version shows instead.
 
 ## Making changes
 
