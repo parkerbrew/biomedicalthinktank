@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Builds the static BMTT site into ../site. Shared header/footer live here."""
-import os, re
+"""Builds the static BMTT site into the repo root. Shared header and footer live here.
+Run: python3 build/build.py"""
+import os, re, json
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 DOMAIN = 'https://biomedicalthinktank.com'
 EMAIL = 'parker@biomedicalthinktank.com'
+BOOK = 'https://calendar.app.google/CxUqJc6fE9YNX5oQA'
+V = '31'  # cache-busting version for style.css and site.js
 
-def mailto(subject):
-    return f"mailto:{EMAIL}?subject={subject.replace(' ', '%20')}"
-
-NAV = [('model.html', 'How it works'), ('students.html', 'Students'), ('partners.html', 'Partners'), ('team.html', 'Team')]
+NAV = [('model.html', 'How it works'), ('universities.html', 'For universities'), ('partners.html', 'For partners'),
+       ('students.html', 'For students'), ('team.html', 'Team')]
 
 def header(active):
     items = ''.join(
@@ -19,10 +20,10 @@ def header(active):
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Biomedical Think-Tank home">
-      <img src="bmtt-logo-240.png" alt="" width="120" height="121">
+      <img src="bmtt-logo-240.png" alt="" width="40" height="40">
       <span class="brand-name">Biomedical Think-Tank</span>
     </a>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <ul class="nav" id="site-nav">
       {items}
       <li><a class="nav-cta" href="contact.html"{cta_cur}>Contact</a></li>
@@ -38,19 +39,18 @@ FOOTER = f'''<footer class="site-footer">
         <p>A venture studio that works with universities to turn their IP and their students into healthcare companies.</p>
       </div>
       <div>
-        <h4>Studio</h4>
+        <h2>Studio</h2>
         <ul>
           <li><a href="model.html">How it works</a></li>
           <li><a href="model.html#faq">FAQ</a></li>
           <li><a href="team.html">Team</a></li>
           <li><a href="join.html">Join the team</a></li>
-          <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
       <div>
-        <h4>Partners</h4>
+        <h2>Work with us</h2>
         <ul>
-          <li><a href="partners.html#tech-transfer">Tech-transfer offices</a></li>
+          <li><a href="universities.html">Partner universities</a></li>
           <li><a href="partners.html#departments">Departments and faculty</a></li>
           <li><a href="partners.html#clinical">Clinical partners</a></li>
           <li><a href="partners.html#studios">Venture studios</a></li>
@@ -58,9 +58,10 @@ FOOTER = f'''<footer class="site-footer">
         </ul>
       </div>
       <div>
-        <h4>Connect</h4>
+        <h2>Contact</h2>
         <ul>
           <li><a href="mailto:{EMAIL}">Email</a></li>
+          <li><a href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes</a></li>
           <li><a href="https://www.linkedin.com/company/biomedical-think-tank/" target="_blank" rel="noopener">LinkedIn</a></li>
         </ul>
       </div>
@@ -71,7 +72,7 @@ FOOTER = f'''<footer class="site-footer">
     </div>
   </div>
 </footer>
-<script src="site.js?v=23" defer></script>'''
+<script src="site.js?v={V}" defer></script>'''
 
 def page(fname, title, desc, body, extra_head=''):
     full_title = title if fname == 'index.html' else f'{title} | Biomedical Think-Tank'
@@ -94,15 +95,15 @@ def page(fname, title, desc, body, extra_head=''):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Biomedical Think-Tank: turning university IP into healthcare companies">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0B2A31">{'<meta name="robots" content="noindex">' if fname in ('thanks.html','404.html') else ''}
+<meta name="theme-color" content="#0B2A33">{'<meta name="robots" content="noindex">' if fname in ('thanks.html','404.html') else ''}
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap">
 <script>document.documentElement.className+=" js"</script>
-<link rel="stylesheet" href="style.css?v=23">{extra_head}
+<link rel="stylesheet" href="style.css?v={V}">{extra_head}
 </head>
 <body>
 {header(fname)}
@@ -114,143 +115,41 @@ def page(fname, title, desc, body, extra_head=''):
 </html>
 '''
     # house style: no em dashes anywhere
-    assert '—' not in html and '&mdash;' not in html, f'em dash in {fname}'
+    assert '\u2014' not in html and '&mdash;' not in html and '&#8212;' not in html, f'em dash in {fname}'
     with open(os.path.join(OUT, fname), 'w') as f:
         f.write(html)
 
-# ---------------------------------------------------------------- shared blocks
-ROUTES = '''<div class="routes">
-  <div class="route">
-    <div class="label">When the team is committed to carrying it</div>
-    <h3>Co-found with students</h3>
-    <p>Students stay on as founders. BMTT joins as institutional co-founder with an equity stake, bringing structured process, continuity, and credibility with investors who hesitate to back student-only teams.</p>
-  </div>
-  <div class="route">
-    <div class="label">When the opportunity is large and the team moves on</div>
-    <h3>Build it in-house</h3>
-    <p>BMTT takes the venture on directly and develops it with operators from our network. In select cases we build it toward a strategic acquirer from the first day.</p>
-  </div>
-  <div class="route">
-    <div class="label">When it is heavily regulated or needs deeper capital</div>
-    <h3>Feed it out</h3>
-    <p>We hand the validated foundation to a partner studio or a capable founder, built to that partner&#8217;s own criteria, in exchange for an equity position.</p>
-  </div>
-</div>'''
-
-CTA = f'''<section class="cta"><div class="cta-inner">
+def head(h1, lead, extra='', cls=''):
+    return f'''<section class="page-head{cls}">
   <div class="wrap">
+    <div class="split">
+      <h1>{h1}</h1>
+      <div><p class="lead">{lead}</p>{extra}</div>
+    </div>
+  </div>
+</section>'''
+
+def sec_head(h2, lead=''):
+    if not lead:
+        return f'<div class="sec-head solo"><h2>{h2}</h2></div>'
+    return f'<div class="sec-head"><h2>{h2}</h2><p class="lead">{lead}</p></div>'
+
+CTA = f'''<section class="dark cta">
+  <div class="wrap grid">
     <div>
-      <h2>Have a portfolio, a program, or a pipeline problem?</h2>
-      <p>Tech-transfer offices, departments, clinical partners, and studios can start with one concrete, low-lift step.</p>
+      <h2>Start with one conversation.</h2>
+      <p>Tech-transfer offices, departments, clinical partners, and studios usually begin with one small, concrete step. Thirty minutes is enough to find yours.</p>
     </div>
     <div class="btns">
-      <a class="btn btn-light" href="partners.html">See partnership options</a>
-      <a class="btn btn-line-light" href="contact.html">Contact us</a>
+      <a class="btn btn-white" href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes with Parker</a>
+      <a class="btn btn-line-white" href="contact.html">Other ways to reach us</a>
     </div>
   </div>
-</div></section>'''
+</section>'''
 
+ARROW = '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>'
 
-PATHS_DATA = [
- ('tech-transfer', 'Tech-transfer offices', 'Get more of your portfolio to market', 'Free portfolio sweeps and trained student teams that put your institution&#8217;s existing strengths to work on the technologies you want to move.', ['A free sweep of your portfolio', 'IP programming long before any agreement', 'No cost to get started']),
- ('departments', 'Departments and faculty', 'Research aimed at real needs', 'Students document clinical needs for your faculty to innovate around, and a venture curriculum runs as a cohort, a course, or modules inside your syllabus.', ['A pipeline of clinical needs for faculty', 'Course or syllabus modules', 'Outcome data for your reporting']),
- ('clinical', 'Clinical partners', 'Your priorities, worked by trained teams', 'Student teams that turn your unmet needs into scoped problems, market and IP analyses, and early prototypes, with early visibility into the results.', ['Needs assessments and landscape reports', 'Lean prototypes on selected needs', 'Pilot-site and advisory opportunities']),
- ('studios', 'Venture studios', 'Vetted deal flow', 'Validated, de-risked foundations built to your criteria, so you get deal flow without paying to source and de-risk it.', ['Foundations built to your checklist', 'Early access to matching foundations', 'Equity alignment with BMTT']),
- ('students', 'Students', 'Learn by building a company', 'Learn to find and scope clinical needs, test a lean prototype, and build a company around the strongest idea, with university technology and a venture studio behind you.', ['Free, for all years and majors', 'Undergraduate and graduate students', 'Inventorship and co-founder potential']),
-]
-ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-PATHS = ('<div class="paths" data-paths><ul class="path-list">' +
-  ''.join(f'<li><a href="{"students.html" if a == "students" else "partners.html#" + a}"><span class="t">{t}</span><span class="go">{ARROW}</span><span class="d">{d}</span></a></li>' for a, t, k, d, b in PATHS_DATA) +
-  '</ul><div class="preview" aria-live="polite">' +
-  ''.join(f'<div><div class="label">{k}</div><h3>{t}</h3><p>{d}</p><ul>' + ''.join(f'<li>{x}</li>' for x in b) + '</ul></div>' for a, t, k, d, b in PATHS_DATA) +
-  '</div></div>')
-
-# ---------------------------------------------------------------- HOME
-# FIG. 1: the model drawn in the style of a patent figure. Lines draw on once at load.
-def _d(n):  # stagger helper for the draw-on sequence
-    return f' style="--d:{n:.2f}s"'
-
-FIG1 = f'''<figure class="fig" aria-labelledby="fig1-cap">
-  <svg viewBox="0 0 500 566" role="img" aria-labelledby="fig1-t fig1-d">
-    <title id="fig1-t">How BMTT works, drawn as a patent figure</title>
-    <desc id="fig1-d">An unmet clinical need and a university patent feed a trained student team. The team passes a gate review, and each validated venture goes one of three ways: co-founded with students, built in-house, or fed to a partner studio.</desc>
-    <defs>
-      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch"/></pattern>
-      <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" class="arw"/></marker>
-    </defs>
-
-    <!-- 102 clinical need: a monitor strip -->
-    <g class="obj">
-      <rect x="40" y="34" width="156" height="96" rx="6" pathLength="1"{_d(0)}/>
-      <polyline points="54,92 84,92 94,70 104,112 114,58 124,92 182,92" pathLength="1"{_d(.25)}/>
-      <line x1="54" y1="54" x2="96" y2="54" pathLength="1"{_d(.35)}/>
-    </g>
-    <!-- 104 university patent: a page with a folded corner and a small device figure -->
-    <g class="obj">
-      <path d="M288 26 H404 L432 54 V138 H288 Z" pathLength="1"{_d(.1)}/>
-      <path d="M404 26 V54 H432" pathLength="1"{_d(.3)}/>
-      <path d="M404 26 V54 H432 Z" fill="url(#hatch)" class="nostroke"/>
-      <circle cx="330" cy="82" r="18" pathLength="1"{_d(.4)}/>
-      <line x1="348" y1="82" x2="414" y2="82" pathLength="1"{_d(.5)}/>
-      <line x1="304" y1="116" x2="414" y2="116" pathLength="1"{_d(.55)}/>
-      <line x1="304" y1="126" x2="388" y2="126" pathLength="1"{_d(.6)}/>
-    </g>
-
-    <!-- flow into the team -->
-    <path class="flow" d="M118 130 C118 176 200 170 226 206" marker-end="url(#arw)" pathLength="1"{_d(.75)}/>
-    <path class="flow" d="M360 138 C360 180 282 172 256 206" marker-end="url(#arw)" pathLength="1"{_d(.8)}/>
-
-    <!-- 110 student team -->
-    <g class="obj">
-      <rect x="140" y="210" width="200" height="88" rx="44" pathLength="1"{_d(1.0)}/>
-      <circle cx="200" cy="242" r="10" pathLength="1"{_d(1.15)}/><path d="M184 278 C184 260 216 260 216 278" pathLength="1"{_d(1.2)}/>
-      <circle cx="240" cy="240" r="10" pathLength="1"{_d(1.2)}/><path d="M224 276 C224 258 256 258 256 276" pathLength="1"{_d(1.25)}/>
-      <circle cx="280" cy="242" r="10" pathLength="1"{_d(1.25)}/><path d="M264 278 C264 260 296 260 296 278" pathLength="1"{_d(1.3)}/>
-    </g>
-
-    <path class="flow" d="M240 298 V330" marker-end="url(#arw)" pathLength="1"{_d(1.4)}/>
-
-    <!-- 120 gate review -->
-    <g class="obj">
-      <path d="M240 334 L274 368 L240 402 L206 368 Z" pathLength="1"{_d(1.5)}/>
-      <path d="M240 334 L274 368 L240 402 L206 368 Z" fill="url(#hatch)" class="nostroke"/>
-      <polyline points="226,368 236,378 256,356" class="tick" pathLength="1"{_d(1.7)}/>
-    </g>
-
-    <!-- three routes out -->
-    <path class="flow" d="M240 402 V420 H96 V456" marker-end="url(#arw)" pathLength="1"{_d(1.85)}/>
-    <path class="flow" d="M240 420 V456" marker-end="url(#arw)" pathLength="1"{_d(1.9)}/>
-    <path class="flow" d="M240 420 H384 V456" marker-end="url(#arw)" pathLength="1"{_d(1.95)}/>
-
-    <g class="obj">
-      <!-- 130 co-founded: two figures side by side -->
-      <rect x="40" y="460" width="112" height="70" rx="6" pathLength="1"{_d(2.05)}/>
-      <circle cx="82" cy="486" r="8" pathLength="1"{_d(2.15)}/><path d="M70 514 C70 500 94 500 94 514" pathLength="1"{_d(2.2)}/>
-      <circle cx="110" cy="486" r="8" pathLength="1"{_d(2.15)}/><path d="M98 514 C98 500 122 500 122 514" pathLength="1"{_d(2.2)}/>
-      <!-- 132 built in-house: a small building -->
-      <rect x="184" y="460" width="112" height="70" rx="6" pathLength="1"{_d(2.1)}/>
-      <path d="M214 516 V490 L240 474 L266 490 V516 Z" pathLength="1"{_d(2.2)}/>
-      <rect x="233" y="498" width="14" height="18" pathLength="1"{_d(2.25)}/>
-      <!-- 134 fed to a partner studio: an arrow leaving a box -->
-      <rect x="328" y="460" width="112" height="70" rx="6" pathLength="1"{_d(2.15)}/>
-      <rect x="352" y="482" width="30" height="30" rx="3" pathLength="1"{_d(2.25)}/>
-      <path d="M372 497 H416 M406 487 L416 497 L406 507" pathLength="1"{_d(2.3)}/>
-    </g>
-
-    <!-- labels sit beside what they name -->
-    <g class="labels">
-      <text x="40" y="22"><tspan class="n">102</tspan> Clinical need</text>
-      <text x="288" y="16"><tspan class="n">104</tspan> University patent</text>
-      <text x="352" y="259"><tspan class="n">110</tspan> Student team</text>
-      <text x="286" y="373"><tspan class="n">120</tspan> Gate review</text>
-      <text x="96" y="552" text-anchor="middle"><tspan class="n">130</tspan> Co-found</text>
-      <text x="240" y="552" text-anchor="middle"><tspan class="n">132</tspan> Build in-house</text>
-      <text x="384" y="552" text-anchor="middle"><tspan class="n">134</tspan> Partner studio</text>
-    </g>
-  </svg>
-  <figcaption id="fig1-cap"><span class="fig-no">FIG. 1</span> A clinical need or a university patent becomes a student team&#8217;s venture. After a gate review, each venture takes one of three routes.</figcaption>
-</figure>'''
-
+# ---------------------------------------------------------------- hero shelf
 TECH = ['Surface-eroding implant', 'Drug-eluting coating', 'Wearable ECG patch', 'Microfluidic assay',
         'Catheter tip sensor', 'Wound-healing hydrogel', 'Neonatal vitals monitor', 'Resorbable bone scaffold',
         'Point-of-care sepsis test', 'Ophthalmic drug insert', 'Smart inhaler module', 'Portable ultrasound array',
@@ -260,7 +159,7 @@ TECH = ['Surface-eroding implant', 'Drug-eluting coating', 'Wearable ECG patch',
 SHORT = [2, 5, 8, 13, 16]
 PICK = 8
 tiles = ''.join(f'<div class="tile"><b>T-{i+1:02d}</b><span>{t}</span></div>' for i, t in enumerate(TECH))
-SHELF = f'''<figure class="shelf rise d3" data-shelf data-short="{','.join(map(str, SHORT))}" data-pick="{PICK}" aria-label="Illustration: one student team screens 24 university technologies, writes a market read on each, shortlists five, and builds around its best fit. Many teams screen in parallel.">
+SHELF = f'''<figure class="shelf" data-shelf data-short="{','.join(map(str, SHORT))}" data-pick="{PICK}" aria-label="Illustration: one student team screens 24 university technologies, writes a market read on each, shortlists five, and builds around its best fit. Many teams screen in parallel.">
       <div class="shelf-top">
         <span class="shelf-title">One team&#8217;s slate</span>
         <span class="shelf-count">24 technologies</span>
@@ -277,111 +176,67 @@ SHELF = f'''<figure class="shelf rise d3" data-shelf data-short="{','.join(map(s
       </figcaption>
     </figure>'''
 
-# audience icons (24px line icons, one per route)
-ICON = {
- 'tt': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="11" cy="12" r="2.5"/><path d="M13.5 12H17M9 17h8"/></svg>',
- 'dept': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5"/></svg>',
- 'clin': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 13h3l1.5-3 2 6 1.5-3H18"/></svg>',
- 'studio': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="9" height="9" rx="1.5"/><path d="M12 12.5h8M17 9.5l3 3-3 3"/></svg>',
- 'stud': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 14.3c.6-.2 1.3-.3 2-.3 2.5 0 4 1.7 4 4.5"/></svg>',
-}
+
+# ---------------------------------------------------------------- HOME
 ROUTER = [
-    ('partners.html#tech-transfer', 'I work in tech transfer', 'Portfolio sweeps and student teams', 'tt', 'c1'),
-    ('partners.html#departments', 'I teach or run a program', 'A venture course, ready to run', 'dept', 'c2'),
-    ('partners.html#clinical', 'I work in a hospital or clinic', 'Unmet needs, worked by trained teams', 'clin', 'c3'),
-    ('partners.html#studios', 'I run a studio or invest', 'Vetted, de-risked deal flow', 'studio', 'c4'),
-    ('students.html', 'I am a student', 'Free, any year or major', 'stud', 'c5'),
+    ('universities.html', 'I work in tech transfer', 'Partner university selection for 2027 to 2030', 'var(--blue)'),
+    ('partners.html#departments', 'I teach or run a program', 'A venture course your department can run', 'var(--mid)'),
+    ('partners.html#clinical', 'I work in a hospital or clinic', 'Your unmet needs, worked by trained teams', 'var(--teal)'),
+    ('partners.html#studios', 'I run a studio or invest', 'De-risked foundations built to your criteria', 'var(--ink)'),
+    ('students.html', 'I am a student', 'Free, for any year or major', 'var(--teal-band)'),
 ]
-router = ''.join(f'<li class="{c}"><a href="{h}"><span class="ic">{ICON[i]}</span><span class="tx"><b>{t}</b><small>{d}</small></span><span class="go" aria-hidden="true">{ARROW}</span></a></li>' for h, t, d, i, c in ROUTER)
+router = ''.join(f'<li><a href="{h}" style="--c:{c}"><span><b>{t}</b><small>{d}</small></span><span class="go">{ARROW}</span></a></li>' for h, t, d, c in ROUTER)
 
-
-WAYS_IC = {
- 'need': ICON['clin'],
- 'team': ICON['stud'],
- 'venture': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-5 8 5v10z"/><path d="M10 20v-6h4v6"/></svg>',
- 'ip': ICON['tt'],
- 'fac': ICON['dept'],
- 'lab': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
- 'mkt': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.2 3.7 5 3.7 8s-1.2 5.8-3.7 8M12 4C9.5 6.2 8.3 9 8.3 12s1.2 5.8 3.7 8"/></svg>',
-}
-def chip(k, label):
-    return f'<span class="chip"><span class="ci">{WAYS_IC[k]}</span>{label}</span>'
-ARR = '<span class="fa" aria-hidden="true">&#8595;</span>'
 WAYS = [
- ('w1', 'Starts in the clinic', 'New ventures from unmet clinical needs',
-  'Students shadow clinicians and learn to extract unmet clinical needs. The strongest become new ventures, or get checked against the university&#8217;s IP for a technology that already fits.',
-  chip('need', 'Clinical need') + ARR + chip('team', 'Student team') + ARR + chip('venture', 'New venture'),
+ ('var(--teal)', 'var(--teal-text)', '', 'Starts in the clinic', 'New ventures from unmet needs',
+  'Students shadow clinicians and document unmet needs. The strongest become new ventures, or get matched to university technology that already fits.',
   'Ventures built on demand that already exists'),
- ('w2', 'Connects the two', 'A needs pipeline for your faculty',
-  'Students document distinct clinical needs and hand your faculty a pipeline of problems worth solving. Instead of science created for its own sake, then searching for a use, faculty innovate around needs we already know exist.',
-  chip('need', 'Clinical needs') + ARR + chip('fac', 'Your faculty') + ARR + chip('lab', 'Research aimed at a need'),
-  'Faculty research with a market waiting for it'),
- ('w3', 'Starts in the portfolio', 'Student teams built around your IP',
-  'We take university IP directly and mobilize student teams around it. Funneling refines each technology toward its original goal, or carries it into markets its inventors never considered.',
-  chip('ip', 'University IP') + ARR + chip('team', 'Student team') + ARR + '<span class="fork">' + chip('venture', 'Original goal') + '<span class="or">or</span>' + chip('mkt', 'New market') + '</span>',
-  'Dormant IP licensed and launched'),
+ ('var(--mid)', '#1E7FA0', ' w2', 'Connects the two', 'A needs pipeline for faculty',
+  'Students hand faculty well-defined clinical gaps. Instead of science created for its own sake and then searching for a use, faculty innovate around needs we already know exist.',
+  'Research with a market waiting for it'),
+ ('var(--blue)', 'var(--blue-text)', '', 'Starts in the portfolio', 'Student teams around university IP',
+  'The portfolio sweep finds two kinds of stranded IP: technology built for a clear need that never had a team, and strong science aimed at the wrong problem. Teams carry each one to market.',
+  'Stranded IP licensed and launched'),
 ]
-ways_cards = ''.join(f'''<article class="way {c}">
-      <div class="way-k">{k}</div>
-      <h3>{t}</h3>
-      <div class="flow" aria-hidden="true">{fl}</div>
-      <p>{d}</p>
-      <p class="way-out"><span>Result</span>{o}</p>
-    </article>''' for c, k, t, d, fl, o in WAYS)
-THREE_WAYS = f'''<section class="section ways-sec" id="three-ways">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Three ways we put a university&#8217;s talent to work.</h2>
-      <p class="lead">Some ventures start at the bedside. Some start in the patent portfolio. The most interesting connect the two. Every model runs on the students, faculty, and clinicians a university already has.</p>
-    </div>
-    <div class="spectrum" aria-hidden="true"><span>Clinical need</span><i></i><span>University IP</span></div>
-    <div class="ways3">{ways_cards}</div>
-  </div>
-</section>'''
+ways = ''.join(f'<article class="way{w}" style="--c:{c};--kc:{kc}"><div class="way-bar"></div><p class="k">{k}</p><h3>{t}</h3><p>{d}</p><p class="out">{o}</p></article>' for c, kc, w, k, t, d, o in WAYS)
 
 STEPS = [
-    ('Find', 'Students extract unmet needs in clinical settings, or teams take on technologies from the university&#8217;s portfolio.'),
+    ('Find', 'Students document unmet needs in clinical settings, or take on technologies from a university portfolio.'),
     ('Scope', 'The strongest ideas become problem statements, backed by market analysis and interviews with clinicians and buyers.'),
     ('Build lean', 'Teams test cheap prototypes and MVPs, and clear a gate review before each step forward.'),
-    ('Launch', 'Each validated venture is co-founded with students, built in-house, or fed to a partner studio.'),
+    ('Launch', 'Each validated venture is co-founded with students, built in-house, or handed to a partner studio.'),
 ]
-STEP_IC = [
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V12M12 12L5 5M12 12l7-7M12 12V4"/><circle cx="12" cy="20" r="1.5"/></svg>',
-]
-steps = ''.join(f'<li><span class="sic">{STEP_IC[n]}</span><h3>{t}</h3><p>{d}</p></li>' for n, (t, d) in enumerate(STEPS))
+steps = ''.join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in STEPS)
 
-home = f'''<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <h1 class="rise">Turning university IP into healthcare companies.</h1>
-      <p class="lead rise d1">BMTT is a venture studio that works with universities. We train students to find unmet clinical needs and vet university patents, then build the strongest ideas into companies.</p>
+home = f'''<section class="home-hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Turning university IP into healthcare companies.</h1>
+      <p class="lead">BMTT is a venture studio that works with universities. We train students to find unmet clinical needs and vet university patents, then build the strongest ideas into companies.</p>
+      <nav class="router" aria-label="Find your starting point">
+        <p>Find your starting point</p>
+        <ul>{router}</ul>
+      </nav>
     </div>
-    <div class="hero-fig">{SHELF}</div>
-    <div class="router rise d2">
-      <p class="router-q">Find your starting point</p>
-      <ul>{router}</ul>
-    </div>
+    <div>{SHELF}</div>
   </div>
 </section>
 
-<section class="section band statement-sec">
+<section class="sec mist">
   <div class="wrap">
     <p class="statement">Universities are full of ideas that could become companies. Most stall in a patent portfolio or leave with a graduating class.</p>
-    <div class="pcards">
-      <article class="pcard pc-tt">
+    <div class="pair">
+      <article>
         <svg class="pviz" viewBox="0 0 320 110" aria-hidden="true">
-          {''.join(f'<rect x="{10+i*25}" y="{30 if i%3 else 24}" width="17" height="{56 if i%3 else 62}" rx="2" class="{"lit" if i==7 else "doc"}"/>' for i in range(12))}
+          {''.join(f'<rect x="{10+i*25}" y="{30 if i%3 else 24}" width="17" height="{56 if i%3 else 62}" class="{"lit" if i==7 else "doc"}"/>' for i in range(12))}
           <path d="M4 88 H316" class="shelfline"/>
           <text x="194" y="16" text-anchor="middle" class="hi">Licensed</text>
           <text x="10" y="106">Available technologies on the shelf</text>
         </svg>
-        <h2 class="h3">In the tech-transfer office</h2>
+        <h3>In the tech-transfer office</h3>
         <p>Research universities file hundreds of patents, and only a small share are ever licensed. The technology is rarely the problem. Moving it takes people, time, and a team willing to build.</p>
       </article>
-      <article class="pcard pc-st">
+      <article>
         <svg class="pviz" viewBox="0 0 320 110" aria-hidden="true">
           <path d="M20 58 H230" class="tl"/><path d="M230 58 H312" class="tl dash"/>
           <circle cx="20" cy="58" r="6" class="dot"/><circle cx="90" cy="58" r="6" class="dot"/><circle cx="160" cy="58" r="6" class="dot"/><circle cx="230" cy="58" r="8" class="end"/>
@@ -389,78 +244,135 @@ home = f'''<section class="hero">
           <text x="230" y="32" text-anchor="middle" class="hi">Semester ends</text>
           <text x="290" y="88" text-anchor="middle">?</text>
         </svg>
-        <h2 class="h3">In classrooms, labs, and clinics</h2>
+        <h3>In classrooms, labs, and clinics</h3>
         <p>Students spot real problems and build credible early prototypes every year. When the semester ends or the student graduates, the work usually stops.</p>
       </article>
     </div>
   </div>
 </section>
 
-{THREE_WAYS}
-
-<section class="section band">
+<section class="sec">
   <div class="wrap">
-    <div class="section-head">
-      <h2>How a venture moves through BMTT.</h2>
-      <p class="lead">Whichever way a team starts, it moves through the same four steps.</p>
-    </div>
-    <ol class="steps4">{steps}</ol>
-    <p class="more"><a class="textlink" href="model.html">See the full model, gates, and FAQ</a></p>
+    {sec_head('Three ways we put a university&#8217;s talent to work', 'Ventures start beside clinicians or inside the patent portfolio. Where the two meet, clinical needs point faculty research and existing IP at problems worth solving.')}
+    <div class="ways">{ways}</div>
+    <p class="more"><a class="textlink" href="model.html#map">See the full map of how it works</a></p>
   </div>
 </section>
 
-<section class="section founder-sec">
+<section class="sec">
+  <div class="wrap">
+    {sec_head('How a venture moves through BMTT', 'Whichever way a team starts, it moves through the same four steps.')}
+    <ol class="seq">{steps}</ol>
+  </div>
+</section>
+
+<section class="sec mist">
   <div class="wrap founder">
     <div class="founder-side">
       <picture class="headshot"><source srcset="parker-brewster.webp" type="image/webp"><img src="parker-brewster.png" alt="Parker Brewster" width="480" height="480" loading="lazy" decoding="async"></picture>
       <p class="sig">Parker Brewster, PhD<span>Founder and CEO</span></p>
       <ul class="creds"><li>PhD, Biomedical Engineering</li><li>Former NIH NCATS fellow</li><li>Seven-plus years in venture</li><li>Author, <em>From Shelf to Startup</em></li></ul>
     </div>
-    <div class="founder-note">
-      <h2>Why I started BMTT.</h2>
-      <p>In high school I was aggressively pre-med, shadowing physicians every chance I got. One day a surgeon complained about angioplasty, and I went home and sketched twenty different ways to do it better. That became my first startup, and it taught me I loved translational science more than the practice of medicine. I pushed it through accelerators in college, ended up in venture capital, and stayed in venture through a master&#8217;s and a PhD, working with six different firms.</p>
-      <p>When the venture studio model took off, I called studio founders around the world to learn what to build and what to avoid. They kept telling me the same thing: finding good ventures was their bottleneck. They were paying entrepreneurs-in-residence real salaries to source a handful of ideas, while senior design classes were producing potentially life-saving projects every year that went nowhere.</p>
+    <div>
+      <h2 style="margin-bottom:24px">Why I started BMTT</h2>
+      <div class="prose">
+        <p>In high school I was aggressively pre-med, shadowing physicians every chance I got. One day a surgeon complained about angioplasty, and I went home and sketched twenty different ways to do it better. That became my first startup, and it taught me I loved translational science more than the practice of medicine. I pushed it through accelerators in college, ended up in venture capital, and stayed in venture through a master&#8217;s and a PhD, working with six different firms.</p>
+        <p>When the venture studio model took off, I called studio founders around the world to learn what to build and what to avoid. They kept telling me the same thing: finding good ventures was their bottleneck. They were paying entrepreneurs-in-residence real salaries to source a handful of ideas, while senior design classes were producing potentially life-saving projects every year that went nowhere.</p>
+      </div>
       <blockquote class="pull">Students are always asked whether they want industry or academia. Almost no one asks them about startups.</blockquote>
-      <p>Only a small share of students ever see themselves as founders. BMTT is built around that. We push students to found, and we co-found with the ones who do. When others head to medical school, a PhD, or industry, the experience goes with them and their ideas keep moving instead of collecting dust.</p>
+      <div class="prose">
+        <p>Only a small share of students ever see themselves as founders. BMTT is built around that. We push students to found, and we co-found with the ones who do. When others head to medical school, a PhD, or industry, the experience goes with them and their ideas keep moving instead of collecting dust.</p>
+      </div>
       <div class="facts">
-        <div class="fact f1"><b>100+</b><span>conversations with venture studios before launch</span></div>
-        <div class="fact f2"><b>200+</b><span>students joined the pilot in its first few months</span></div>
+        <div class="fact"><b>100+</b><span>conversations with venture studios before launch</span></div>
+        <div class="fact"><b>200+</b><span>students joined the pilot in its first few months</span></div>
       </div>
       <p class="more"><a class="textlink" href="team.html">Meet the team</a></p>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="sec">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Built to be the partner each side is looking for.</h2>
-      <p class="lead">Each partnership starts with something useful at no cost. BMTT&#8217;s return comes mainly from equity in the companies that result.</p>
+    <div class="callout">
+      <p><b>We are selecting partner universities for 2027 to 2030.</b>A three-year cycle begins in June 2027, with six universities per cycle.</p>
+      <a class="btn btn-white" href="universities.html">See how selection works</a>
     </div>
-    {PATHS}
   </div>
 </section>
 
 {CTA}'''
 
 ORG_LD = '''
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Biomedical Think-Tank, Inc.","alternateName":"BMTT","url":"https://biomedicalthinktank.com/","logo":"https://biomedicalthinktank.com/BmttLogo.png","email":"parker@biomedicalthinktank.com","founder":{"@type":"Person","name":"Parker Brewster"},"sameAs":["https://www.linkedin.com/company/biomedical-think-tank/"],"description":"A venture studio that partners with universities to turn dormant IP and student talent into de-risked healthcare companies."}</script>'''
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Biomedical Think-Tank, Inc.","alternateName":"BMTT","url":"https://biomedicalthinktank.com/","logo":"https://biomedicalthinktank.com/BmttLogo.png","email":"parker@biomedicalthinktank.com","founder":{"@type":"Person","name":"Parker Brewster"},"sameAs":["https://www.linkedin.com/company/biomedical-think-tank/"],"description":"A venture studio that partners with universities to turn university IP and student talent into healthcare companies."}</script>'''
 
 page('index.html', 'Biomedical Think-Tank | University venture studio for healthcare',
      'BMTT is a venture studio that works with universities to turn their IP and their students into healthcare companies.',
      home, ORG_LD)
 
-# ---------------------------------------------------------------- MODEL
-STAGES = [
-    ('Recruit and form', 'Bring in undergraduate and graduate students across all years, along with first-time founders and interested faculty, and form teams of three to five across engineering, business, and health.', 'A committed team', 'BMTT recruiting and the program'),
-    ('Learn the fundamentals', 'Early modules teach every team to find and scope a clinical need, and to read and pressure-test a patent on its own. Both are taught skills the team keeps.', 'A shared vocabulary and scoring rubric', 'The program'),
-    ('Source the opportunity', 'Teams start from either end. Some take on a slate of technologies from a partner tech-transfer office and write a one-page market read on each. Others source clinical needs through shadowing and outreach and scope each into a problem statement.', 'Market one-pagers or problem statements', 'The team, reviewed by BMTT'),
-    ('Build from the problem', 'Teams learn market analysis and segmentation, shape the technology or the need into a solution, and test it with a lean prototype or MVP.', 'A problem brief and a first prototype', 'The team, coached by BMTT'),
-    ('Converge', 'Each team commits to the venture it is best positioned to build, weighed against market demand first, then its own skills, goals, timeline, and resources.', 'A go decision with rationale', 'The team, confirmed at a gate'),
-    ('De-risk to fundable', 'The venture moves from patent or problem statement to a fundable foundation: IP path, customer evidence, regulatory read, and a build plan.', 'The foundation package', 'The team, with BMTT as institutional co-founder'),
-    ('Route to an exit', 'The validated foundation takes one of three routes out, chosen at a gate on its own evidence.', 'A company co-founded with students, an in-house build, or a foundation fed to a partner', 'BMTT and the team'),
+# ---------------------------------------------------------------- THE MAP
+def mk(k, t):  # arrowhead marker
+    c = {'t': '#029BAB', 'b': '#2A8AC6', 'k': '#0B2A33', 'g': '#8FA3A7'}[k]
+    return f'<marker id="ah-{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>'
+
+OPPS = [
+ ('', 0, 'A need with no answer yet', 'Students design a solution around the problem and build a venture from it.', 'From the clinic'),
+ ('', 288, 'A gap that calls for new research', 'Well-defined clinical gaps go to faculty, so new research starts from a problem worth solving.', 'From the clinic, to faculty'),
+ (' both', 576, 'Strong science, wrong problem', 'IP built for the sake of the science is matched to a documented need or an overlooked market.', 'Where the clinic meets the portfolio'),
+ (' port', 864, 'Right problem, no team', 'IP built for a clear need that never had people to carry it. Students pick up where the inventors stopped.', 'From the portfolio'),
 ]
-stages = ''.join(f'''<li class="stage"><div><h3>{t}</h3><div class="meta"><b>Artifact:</b> {a}<br><b>Owner:</b> {o}</div></div><p>{d}</p></li>''' for t, d, a, o in STAGES)
+EXITS = [
+ ('', 'Co-found with students', 'BMTT joins the student team as institutional co-founder.'),
+ ('', 'Build in-house', 'BMTT carries it forward, with students as advisors.'),
+ ('', 'Feed a partner studio', 'A de-risked foundation goes to a studio that builds it out.'),
+ (' solo', 'Students build it', 'When BMTT passes, we help students take it forward on their own.'),
+]
+BUILD = '<li><span class="n" style="color:var(--teal)">1</span><span class="t">Customer discovery and market analysis</span></li><li><span class="n" style="color:var(--mid)">2</span><span class="t">Lean prototypes and MVPs</span></li><li><span class="n" style="color:var(--blue)">3</span><span class="t">Gate review: go, change course, or stop</span></li>'
+TEAMS_P = 'Undergraduate and graduate students from across campus form a team around each opportunity and carry it forward.'
+exits = ''.join(f'<div class="{c.strip()}"><h4>{t}</h4><p>{d}</p></div>' for c, t, d in EXITS)
+
+MAP = f'''<figure class="map" aria-labelledby="map-cap">
+  <figcaption id="map-cap" class="visually-hidden">How BMTT works. Students start in the clinic and in the university portfolio. What they find sorts into four kinds of opportunity: a need with no answer yet, a gap that calls for new research, strong science aimed at the wrong problem, and the right problem with no team. Student teams carry each opportunity through discovery, prototypes, and gate reviews to one of four exits.</figcaption>
+  <div class="map-scale" data-map>
+    <div class="map-desk" aria-hidden="true">
+      <svg class="lines" width="1120" height="1060" viewBox="0 0 1120 1060" fill="none">
+        <defs>{mk('t','')}{mk('b','')}{mk('k','')}{mk('g','')}</defs>
+        <g stroke="#029BAB" stroke-width="2.5"><path d="M272 118V150"/><path d="M128 150H680"/><path d="M128 150V222" marker-end="url(#ah-t)"/><path d="M416 150V222" marker-end="url(#ah-t)"/><path d="M680 150V222" marker-end="url(#ah-t)"/></g>
+        <g stroke="#2A8AC6" stroke-width="2.5"><path d="M848 118V150"/><path d="M728 150H992"/><path d="M728 150V222" marker-end="url(#ah-b)"/><path d="M992 150V222" marker-end="url(#ah-b)"/></g>
+        <g stroke="#2A8AC6" stroke-width="1.5" stroke-opacity=".7"><path d="M545 330C566 330 560 250 560 200V150C560 136 566 128 584 124" marker-end="url(#ah-b)"/></g>
+        <g stroke="#0B2A33" stroke-width="2.5">
+          <path d="M128 452V540"/><path d="M704 452V540"/><path d="M992 452V540"/><path d="M128 540H992"/><path d="M560 540V582" marker-end="url(#ah-k)"/>
+          <path d="M560 690V730" marker-end="url(#ah-k)"/>
+          <path d="M560 842V874"/><path d="M140 874H980"/>
+          <path d="M140 874V906" marker-end="url(#ah-k)"/><path d="M420 874V906" marker-end="url(#ah-k)"/><path d="M700 874V906" marker-end="url(#ah-k)"/>
+        </g>
+        <g stroke="#8FA3A7" stroke-width="2" stroke-dasharray="5 5"><path d="M980 874V906" marker-end="url(#ah-g)"/></g>
+      </svg>
+      <div class="mapbox lane clinic" style="left:0;top:0;width:544px"><h3>In the clinic</h3><p>Students shadow clinicians and document the unmet needs they see.</p></div>
+      <div class="mapbox lane portfolio" style="left:576px;top:0;width:544px"><h3>In the portfolio</h3><p>Students work through available technologies, a portfolio that need-informed research keeps growing.</p></div>
+      <p class="mapbox mlabel" style="left:140px;top:160px;width:260px;color:var(--teal-text)">Every need is checked against the portfolio</p>
+      <p class="mapbox mlabel" style="left:744px;top:160px;width:232px;color:var(--blue-text);text-align:center">The sweep finds two kinds of stranded IP</p>
+      {''.join(f'<div class="mapbox opp{c}" style="left:{x}px;top:228px"><h4>{t}</h4><p>{d}</p></div>' for c, x, t, d, s in OPPS)}
+      <div class="mapbox teams" style="left:0;top:588px"><h3>Student venture teams</h3><p>{TEAMS_P}</p></div>
+      <ol class="mapbox build" style="left:0;top:736px">{BUILD}</ol>
+      <p class="mapbox mlabel" style="left:0;top:862px;background:#fff;padding-right:12px;color:var(--ink-3)">Four ways out</p>
+      <div class="mapbox exits" style="left:0;top:912px">{exits}</div>
+    </div>
+  </div>
+  <div class="map-mob">
+    <div class="lanes">
+      <div class="lane clinic"><h3>In the clinic</h3><p>Students document unmet needs.</p></div>
+      <div class="lane portfolio"><h3>In the portfolio</h3><p>Students work through available IP.</p></div>
+    </div>
+    <p class="sub">What they find</p>
+    {''.join(f'<div class="mcard{c}"><p class="src">{s}</p><h4>{t}</h4><p>{d}</p></div>' for c, x, t, d, s in OPPS)}
+    <div class="vline"></div>
+    <div class="teams"><h3>Student venture teams</h3><p>{TEAMS_P}</p></div>
+    <ol class="build">{BUILD}</ol>
+    <p class="sub">Four ways out</p>
+    <div class="exits">{exits}</div>
+  </div>
+</figure>'''
 
 FAQ = [
  ('What is a venture studio?',
@@ -478,7 +390,7 @@ FAQ = [
  ('How does BMTT make money?',
   ['BMTT earns equity in the ventures it co-founds, builds, or feeds out. Every route out leaves BMTT holding a position, which is what keeps the model free for universities and students. Where it fits, we also pursue non-dilutive funding such as SBIR and STTR to support specific technologies.']),
  ('Why focus on students?',
-  ['Campuses are full of capstone projects, thesis work, clinical observations, and prototypes with no route to market, and traditional tech transfer rarely touches early student work. Students are motivated, cost-efficient, and present in the clinical settings where needs surface. Trained in translation and markets before an idea is locked in, they start the pipeline earlier than any single course or competition can.']),
+  ['Campuses are full of capstone projects, thesis work, clinical observations, and prototypes with no route to market, and traditional tech transfer rarely touches early student work. Students bring fresh eyes and real motivation, and they are already in the labs and clinical settings where needs surface. Trained in translation and markets before an idea is locked in, they start the pipeline earlier than any single course or competition can.']),
  ('When should students get involved?',
   ['Any time. We recruit undergraduate and graduate students across all years and majors. Earlier students get more time with the process, and later students bring deeper technical and clinical experience. Either way, they leave with translational experience they can point to in applications and interviews.']),
  ('Do students have to co-found a company with BMTT?',
@@ -487,7 +399,7 @@ FAQ = [
  ('Will investors back a student-founded medtech company?',
   ['Many investors hesitate, and for understandable reasons: first-time, part-time founders carry execution risk. An institutional co-founder addresses that directly. With BMTT alongside the team, an investor is backing seasoned operators, a structured process, and built-in continuity. We structure our stake with future rounds in mind.']),
  ('How does BMTT de-risk a venture before it leaves?',
-  ['Through process and through routing. Teams screen a wide slate of technologies or needs, validates the problem with real customer evidence, clarifies the IP path, and clears gate reviews written to the criteria of the studios and investors who receive the work. Then each validated foundation is matched to the route that best fits its risk profile, capital needs, and team.']),
+  ['Through process and through routing. Teams screen a wide slate of technologies or needs, validate the problem with real customer evidence, clarify the IP path, and clear gate reviews written to the criteria of the studios and investors who receive the work. Then each validated foundation is matched to the route that best fits its risk profile, capital needs, and team.']),
 ]
 faq = ''.join(f'<details><summary>{q}</summary><div class="a">{"".join(f"<p>{p}</p>" for p in a)}</div></details>' for q, a in FAQ)
 FAQ_LD = '<script type="application/ld+json">' + __import__('json').dumps({
@@ -495,98 +407,80 @@ FAQ_LD = '<script type="application/ld+json">' + __import__('json').dumps({
     "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub('<[^>]+>', '', ' '.join(a)).replace('&#8217;', "'")}} for q, a in FAQ]
 }) + '</script>'
 
-FIG2 = '''<figure class="fig fig2" aria-labelledby="fig2-cap">
-  <svg viewBox="0 0 400 380" role="img" aria-labelledby="fig2-t">
-    <title id="fig2-t">One team's screening funnel: twenty-plus options narrow to a shortlist, then to one venture, then a company.</title>
-    <defs><marker id="arw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" class="arw"/></marker>
-    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="hatch"/></pattern></defs>
-    <g class="obj"><rect x="30" y="34" width="22" height="22" rx="3" class="d"/><rect x="62" y="34" width="22" height="22" rx="3" class="d"/><rect x="94" y="34" width="22" height="22" rx="3" class="k"/><rect x="126" y="34" width="22" height="22" rx="3" class="d"/><rect x="158" y="34" width="22" height="22" rx="3" class="d"/><rect x="190" y="34" width="22" height="22" rx="3" class="d"/><rect x="222" y="34" width="22" height="22" rx="3" class="k"/><rect x="254" y="34" width="22" height="22" rx="3" class="d"/><rect x="286" y="34" width="22" height="22" rx="3" class="d"/><rect x="318" y="34" width="22" height="22" rx="3" class="k"/><rect x="30" y="66" width="22" height="22" rx="3" class="d"/><rect x="62" y="66" width="22" height="22" rx="3" class="d"/><rect x="94" y="66" width="22" height="22" rx="3" class="d"/><rect x="126" y="66" width="22" height="22" rx="3" class="k"/><rect x="158" y="66" width="22" height="22" rx="3" class="d"/><rect x="190" y="66" width="22" height="22" rx="3" class="d"/><rect x="222" y="66" width="22" height="22" rx="3" class="d"/><rect x="254" y="66" width="22" height="22" rx="3" class="k"/><rect x="286" y="66" width="22" height="22" rx="3" class="d"/><rect x="318" y="66" width="22" height="22" rx="3" class="d"/></g>
-    <path class="flow" d="M30 100 L110 140 M340 100 L262 140"/>
-    <g class="obj"><rect x="110" y="150" width="26" height="26" rx="3" class="k"/><rect x="144" y="150" width="26" height="26" rx="3" class="k"/><rect x="178" y="150" width="26" height="26" rx="3" class="pick"/><rect x="212" y="150" width="26" height="26" rx="3" class="k"/><rect x="246" y="150" width="26" height="26" rx="3" class="k"/></g>
-    <path class="flow" d="M190 176 V214" marker-end="url(#arw2)"/>
-    <g class="obj"><rect x="140" y="220" width="100" height="48" rx="24"/><circle cx="170" cy="240" r="6"/><path d="M160 260 C160 250 180 250 180 260"/><circle cx="190" cy="239" r="6"/><path d="M180 259 C180 249 200 249 200 259"/><circle cx="210" cy="240" r="6"/><path d="M200 260 C200 250 220 250 220 260"/></g>
-    <path class="flow" d="M190 268 V298" marker-end="url(#arw2)"/>
-    <g class="obj"><path d="M156 362 V324 L190 302 L224 324 V362 Z"/><path d="M156 362 V324 L190 302 L224 324 V362 Z" fill="url(#hatch2)" class="nostroke"/><rect x="181" y="338" width="18" height="24" class="solidbg"/></g>
-    <g class="labels">
-      <text x="30" y="20"><tspan class="n">200</tspan> 20+ options screened</text>
-      <text x="282" y="168"><tspan class="n">210</tspan> Shortlist</text>
-      <text x="250" y="249"><tspan class="n">220</tspan> Team commits</text>
-      <text x="234" y="345"><tspan class="n">230</tspan> Company</text>
-    </g>
-  </svg>
-  <figcaption id="fig2-cap"><span class="fig-no">FIG. 2</span> One team&#8217;s funnel: a wide slate narrows to a shortlist, then to the venture the team builds.</figcaption>
-</figure>'''
-model = f'''<section class="page-hero">
-  <div class="wrap page-hero-grid">
-   <div>
-    <h1>From a patent or a clinical need to a fundable company.</h1>
-    <p class="lead">BMTT pairs a self-paced program with a hands-on studio. The program teaches student teams, undergraduate and graduate, to find clinical needs and vet university IP. The studio works directly with each team at every gate and stays with the ventures that come out.</p>
-    <nav class="jump" aria-label="On this page">
-      <a href="#three-ways">Three ways in</a><a href="#layers">Program and studio</a><a href="#stages">The seven stages</a><a href="#screening">Screening</a><a href="#gates">Gate reviews</a><a href="#routes">Where ventures go</a><a href="#studio-model">Why a studio</a><a href="#faq">FAQ</a><a href="students.html">For students</a>
-    </nav>
-   </div>
-   <div class="hero-fig">{FIG1}</div>
+
+# ---------------------------------------------------------------- HOW IT WORKS
+STAGES = [
+    ('Recruit and form', 'Bring in undergraduate and graduate students across all years, along with first-time founders and interested faculty, and form teams from across campus.', 'A committed team', 'BMTT recruiting and the program'),
+    ('Learn the fundamentals', 'Early modules teach every team to find and scope a clinical need, and to read and pressure-test a patent on its own.', 'A shared vocabulary and scoring rubric', 'The program'),
+    ('Source the opportunity', 'Some teams take on a slate of technologies from a partner tech-transfer office and write a one-page market read on each. Others source clinical needs through shadowing and outreach and scope each into a problem statement.', 'Market one-pagers or problem statements', 'The team, reviewed by BMTT'),
+    ('Build from the problem', 'Teams learn market analysis and segmentation, shape the technology or the need into a solution, and test it with a lean prototype or MVP.', 'A problem brief and a first prototype', 'The team, coached by BMTT'),
+    ('Converge', 'Each team commits to the venture it is best positioned to build, weighed against market demand first, then its own skills, goals, timeline, and resources.', 'A go decision with its reasoning', 'The team, confirmed at a gate'),
+    ('De-risk to fundable', 'The venture moves from patent or problem statement to a fundable foundation: IP path, customer evidence, regulatory read, and a build plan.', 'The foundation package', 'The team, with BMTT as institutional co-founder'),
+    ('Route to an exit', 'The validated foundation takes one of four routes out, chosen at a gate on its own evidence.', 'A company co-founded with students, an in-house build, a foundation handed to a partner, or a student-led company', 'BMTT and the team'),
+]
+stages = ''.join(f'<li class="stage"><div><h3>{t}</h3><p class="meta"><b>Produces:</b> {a}<br><b>Owner:</b> {o}</p></div><p>{d}</p></li>' for t, d, a, o in STAGES)
+
+ROUTES = [
+ ('When the team is committed to carrying it', 'Co-found with students', 'Students stay on as founders. BMTT joins as institutional co-founder with an equity stake, bringing structured process, continuity, and credibility with investors who hesitate to back student-only teams.'),
+ ('When the opportunity is large and the team moves on', 'Build it in-house', 'BMTT takes the venture on directly and develops it with operators from our network. In select cases we build it toward a strategic acquirer from the first day.'),
+ ('When it is heavily regulated or needs deeper capital', 'Feed a partner studio', 'We hand the validated foundation to a partner studio or a capable founder, built to that partner&#8217;s own criteria, in exchange for an equity position.'),
+ ('When BMTT passes', 'Students build it', 'For opportunities BMTT decides not to pursue, we can help students take them forward on their own, including guidance through the translational process.'),
+]
+routes = ''.join(f'<div class="route"><p class="when">{w}</p><h3>{t}</h3><p>{d}</p></div>' for w, t, d in ROUTES)
+
+model = f'''{head('How BMTT works', 'Students start in two places: beside clinicians, where they document unmet needs, and inside a university&#8217;s portfolio, where they work through technologies already on the shelf. What they find sorts into four kinds of opportunity, and each one has a way out.')}
+
+<section class="sec" id="map">
+  <div class="wrap">
+    <div style="border-top:2px solid var(--ink);padding-top:40px">{MAP}</div>
   </div>
 </section>
 
-{THREE_WAYS}
-
-<section class="section band" id="layers">
+<section class="sec mist" id="layers">
   <div class="wrap">
-    <div class="section-head">
-      <h2>A program that scales, and a studio that stays close.</h2>
-      <p class="lead">The program lets a small team reach many student teams at near-zero marginal cost. The studio layer is where BMTT works directly with each venture and earns its equity.</p>
-    </div>
+    {sec_head('A program that scales and a studio that stays close', 'The program lets a small team support many student teams at almost no added cost. The studio is where BMTT works directly with each venture and earns its equity.')}
     <div class="layers">
       <div class="layer">
         <h3>The self-paced program</h3>
-        <p>A self-paced curriculum and workflow that moves a team from recruitment to investment readiness without BMTT in the room.</p>
+        <p>A curriculum and workflow that moves a team from recruitment to investment readiness without BMTT in the room.</p>
         <ul class="ticks">
-          <li><strong>Teaches by doing</strong><span>Each module ends in a concrete artifact the team produces against its own technology.</span></li>
+          <li><strong>Teaches by doing</strong><span>Each module ends in a piece of work the team produces on its own technology or need.</span></li>
           <li><strong>Paced by the team</strong><span>Written and recorded content, released on a cadence teams set, with a weekly checkpoint.</span></li>
-          <li><strong>A workflow as well as a course</strong><span>It captures the artifact at each step and shows where a team is stuck, so one operator can support many teams.</span></li>
-          <li><strong>Renewable</strong><span>Every new campus and cohort runs on the same spine with almost no added overhead.</span></li>
+          <li><strong>A workflow with the course</strong><span>It records the work at each step and shows where a team is stuck, so one operator can support many teams.</span></li>
+          <li><strong>Repeatable</strong><span>Every new campus and cohort runs on the same structure with little added overhead.</span></li>
         </ul>
       </div>
-      <div class="layer alt">
+      <div class="layer">
         <h3>The hands-on studio</h3>
-        <p>Proactive engagement at kickoff, after the wide screen, at every gate, and at the hand-off.</p>
+        <p>BMTT engages at kickoff, after the first screen, at every gate, and at the hand-off.</p>
         <ul class="ticks">
-          <li><strong>The institutional co-founder</strong><span>BMTT joins validated ventures as an experienced co-founder, which lowers the risk investors see in a student team.</span></li>
-          <li><strong>Office hours and reviews</strong><span>Working sessions with direct feedback on the team&#8217;s work. Mandatory at gates, available in between.</span></li>
-          <li><strong>The expert bench</strong><span>Mentors and subject-matter experts routed to teams at the right stage, contributing under no-strings rules.</span></li>
-          <li><strong>Doors and capital</strong><span>Licensing officers, clinicians, partner studios, and investors a student could not reach alone.</span></li>
+          <li><strong>Institutional co-founder</strong><span>BMTT joins validated ventures as an experienced co-founder, which lowers the risk investors see in a student team.</span></li>
+          <li><strong>Office hours and reviews</strong><span>Working sessions with direct feedback. Required at gates, available in between.</span></li>
+          <li><strong>Mentors and experts</strong><span>Mentors and subject-matter experts matched to teams at the right stage.</span></li>
+          <li><strong>Introductions and capital</strong><span>Licensing officers, clinicians, partner studios, and investors a student could not reach alone.</span></li>
         </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="stages">
+<section class="sec" id="stages">
   <div class="wrap">
-    <div class="section-head">
-      <h2>The venture workflow, end to end.</h2>
-      <p class="lead">Every team moves through the same seven stages. Each stage produces a clear artifact and has a clear owner.</p>
-    </div>
+    {sec_head('The venture workflow, start to finish', 'Every team moves through the same seven stages. Each stage produces something concrete and has a named owner.')}
     <ol class="stages">{stages}</ol>
   </div>
 </section>
 
-<section class="section band" id="screening">
+<section class="sec mist" id="screening">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Screen wide, then commit.</h2>
-      <p class="lead">Starting wide forces teams to compare technologies instead of falling in love with one, and it finds the technology with a market faster than starting from a single patent.</p>
-    </div>
-    <div class="split" style="grid-template-columns:6fr 6fr">
-      <div class="stack">
-        <p>The unit of work is a one-page market read on each technology, written to the same template every time. Teams and BMTT review the slate together, narrow it to a shortlist, then to one, against the same rubric the receiving studios use. Across a cohort, many teams screen in parallel, and a technology one team passes on can become another team&#8217;s venture.</p>
-        
-        {FIG2}
-        <p>The funnel runs in both directions. Teams can also start from problems they see in clinical settings, check those needs against available university IP, and de-risk a solution through analysis and customer discovery.</p>
+    {sec_head('Screen wide, then commit', 'Starting wide makes teams compare technologies before they fall for one, and it finds the technology with a market faster than starting from a single patent.')}
+    <div class="two">
+      <div class="prose">
+        <p>The unit of work is a one-page market read on each technology, written to the same template every time. Teams and BMTT review the slate together and narrow it to a shortlist, then to one, against the rubric receiving studios use. Across a cohort, many teams screen in parallel, and a technology one team passes on can become another team&#8217;s venture.</p>
+        <p>The funnel also runs the other way. Teams start from problems they see in clinical settings, check those needs against available university IP, and de-risk a solution through analysis and customer discovery.</p>
       </div>
       <div class="memo">
-        <div class="label">Template</div><h4>Inside a market one-pager</h4>
+        <h3>Inside a market one-pager</h3>
         <dl>
           <dt>Problem</dt><dd>The clinical or commercial pain the technology could address</dd>
           <dt>Who pays</dt><dd>Buyer, user, and reimbursement path</dd>
@@ -595,72 +489,68 @@ model = f'''<section class="page-hero">
           <dt>Build path</dt><dd>What it takes to reach a first product</dd>
           <dt>Red flags</dt><dd>Regulatory, technical, or market risks</dd>
         </dl>
-        <div class="verdicts" aria-label="Each one-pager ends in one call"><span class="v-go">Go</span><span class="v-park">Park</span><span class="v-rev">Revisit</span></div>
+        <div class="verdicts" role="list" aria-label="Each one-pager ends in one of three calls"><span role="listitem" class="go">Go</span><span role="listitem">Park</span><span role="listitem">Revisit</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="panel-wrap" id="gates"><div class="panel">
-  <div class="wrap split">
-    <h2>Gate reviews keep quality high by design.</h2>
-    <div>
-      <p class="lead" style="margin-bottom:32px">A team advances only by clearing a short, scheduled review against an explicit checklist. Structured training comes before each gate, so quality is built in from the start.</p>
-      <ul class="ticks">
+<section class="sec" id="gates">
+  <div class="wrap">
+    {sec_head('Gate reviews', 'A team moves forward only by clearing a short, scheduled review against a written checklist. Training comes before each gate, so teams know what the review will ask.')}
+    <div class="two">
+      <ul class="ticks" style="margin-top:0">
         <li><strong>Problem validated</strong><span>Backed by customer and clinical evidence.</span></li>
         <li><strong>IP path clear</strong><span>A defined path to license university IP or file new IP, under each university&#8217;s policy.</span></li>
-        <li><strong>A buyer identified</strong><span>Someone who pays, with a route to reach them.</span></li>
+      </ul>
+      <ul class="ticks" style="margin-top:0">
+        <li><strong>A buyer identified</strong><span>Someone who pays, and a route to reach them.</span></li>
         <li><strong>Partner criteria met</strong><span>Checklists mirror what receiving studios and investors require, so a pass reflects what the next party expects to see.</span></li>
       </ul>
-      <p class="note">A team that misses a gate reworks the specific gap the review names before moving on.</p>
     </div>
-  </div>
-</div></section>
-
-<section class="section band" id="routes">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Where each venture goes.</h2>
-      <p class="lead">Every student is encouraged to found. For ventures BMTT co-develops and invests in, contributors may stay on as co-founders or advisors, or hand the venture forward with their contributions credited. Each route leaves BMTT holding equity.</p>
-    </div>
-    {ROUTES}
-    <p class="route-note">Early on, we feed heavily regulated ventures to better-capitalized studios and build less-regulated ventures in-house, which keeps our runway lean while preserving equity in each.</p>
+    <p class="note">A team that misses a gate reworks the specific gap the review names before moving on.</p>
   </div>
 </section>
 
-<section class="section" id="studio-model">
+<section class="sec mist" id="routes">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Why a venture studio.</h2>
-      <p class="lead">Studio-built companies outperform the traditional path on returns, multiples, and speed. That performance lets a studio earn meaningful equity in what it builds while founders and investors still come out ahead.</p>
-    </div>
+    {sec_head('Where each venture goes', 'Every student is encouraged to found. For ventures BMTT co-develops and invests in, contributors may stay on as co-founders or advisors, with their contributions credited.')}
+    <div class="routes" style="--n:4">{routes}</div>
+    <p class="note">Early on, we hand heavily regulated ventures to better-capitalized studios and build less-regulated ventures in-house. That keeps our costs low and our equity in each.</p>
+  </div>
+</section>
+
+<section class="sec" id="studio-model">
+  <div class="wrap">
+    {sec_head('Why a venture studio', 'Studio-built companies have outperformed the traditional path on returns, multiples, and speed, which lets a studio earn meaningful equity while founders and investors still come out ahead.')}
     <dl class="bench">
-      <div><dt>Average IRR</dt><dd class="big">60%</dd><dd class="vs">vs. <b>21%</b> on the traditional path</dd></div>
-      <div><dt>Value to paid-in capital</dt><dd class="big">5.8x</dd><dd class="vs">vs. <b>1.6x</b> on the traditional path</dd></div>
-      <div><dt>Months from founding to seed</dt><dd class="big">10.7</dd><dd class="vs">vs. <b>36</b> on the traditional path</dd></div>
+      <div><dt>Average IRR</dt><dd class="big">60%</dd><dd class="vs">vs. 21% on the traditional path</dd></div>
+      <div><dt>Value to paid-in capital</dt><dd class="big">5.8x</dd><dd class="vs">vs. 1.6x on the traditional path</dd></div>
+      <div><dt>Months from founding to seed</dt><dd class="big">10.7</dd><dd class="vs">vs. 36 on the traditional path</dd></div>
     </dl>
-    <p class="small bench-src">Industry benchmarks from the Startup Studio Manifesto (F.A. Mohammadi). Illustrative of the studio model, not projections for BMTT.</p>
+    <p class="small bench-src">Industry benchmarks from the Startup Studio Manifesto (F.A. Mohammadi). They describe the studio model and are not projections for BMTT.</p>
   </div>
 </section>
 
-<section class="section band" id="feeding">
-  <div class="wrap split">
-    <h2>The pipeline the studio industry is missing.</h2>
-    <div>
-      <p class="lead" style="margin-bottom:32px">Venture studios are one of the fastest-growing models in venture, and the pipeline that feeds them has not kept pace. BMTT builds companies in-house and also supplies validated foundations to other studios.</p>
-      <ul class="ticks">
+<section class="sec mist" id="feeding">
+  <div class="wrap">
+    {sec_head('A pipeline for the studio industry', 'Venture studios are one of the fastest-growing models in venture, and the supply of validated early-stage foundations has not kept up. BMTT builds companies in-house and also supplies foundations to other studios.')}
+    <div class="two">
+      <ul class="ticks" style="margin-top:0">
         <li><strong>The gap</strong><span>Studios are multiplying, while the supply of validated early-stage foundations has stayed thin.</span></li>
-        <li><strong>The cost</strong><span>Studios pay entrepreneurs-in-residence large salaries to source a handful of startups, slowly and with little intimacy.</span></li>
-        <li><strong>The answer</strong><span>Trained student teams source and de-risk many opportunities at low cost, to each studio&#8217;s stated criteria.</span></li>
+        <li><strong>The cost</strong><span>Studios pay entrepreneurs-in-residence large salaries to source a handful of startups.</span></li>
       </ul>
-      <p class="note">This model was shaped by more than one hundred discovery conversations with venture studios about how they source and what they need to see.</p>
+      <ul class="ticks" style="margin-top:0">
+        <li><strong>Our approach</strong><span>Trained student teams source and de-risk many opportunities at low cost, to each studio&#8217;s stated criteria.</span></li>
+        <li><strong>Where it came from</strong><span>More than one hundred conversations with venture studios about how they source and what they need to see.</span></li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section class="section" id="faq">
-  <div class="wrap split">
-    <h2>Frequently asked questions.</h2>
+<section class="sec" id="faq">
+  <div class="wrap">
+    {sec_head('Frequently asked questions')}
     <div class="faq">{faq}</div>
   </div>
 </section>
@@ -668,306 +558,363 @@ model = f'''<section class="page-hero">
 {CTA}'''
 
 page('model.html', 'How it works',
-     'How BMTT turns university IP into companies: a self-paced program, a hands-on studio, screening, gate reviews, and three routes out.',
+     'How BMTT works: students start in the clinic and in the university portfolio, and what they find becomes ventures through a self-paced program, a hands-on studio, gate reviews, and four ways out.',
      model, '\n' + FAQ_LD)
+
+# ---------------------------------------------------------------- UNIVERSITIES
+YEARS = [
+ ('y1', 'Year one', ['A kickoff with your tech-transfer office to set scope and priorities',
+   'Workshops for students on venture building, IP, and clinical needs finding',
+   'First IP diligence cohort works through your available technologies, with a market read on each',
+   'Students placed with clinicians to identify and document unmet needs']),
+ ('y2', 'Year two', ['First IP cohort completes strategic plans for moving its technologies forward as a second cohort begins',
+   'Clinical teams from year one move into discovery, prototypes, and gate reviews',
+   'Year-one clinical findings shared with faculty to spark need-informed research',
+   'Acceleration capital for teams that clear their gates']),
+ ('y3', 'Year three', ['Second IP cohort completes its strategic plans',
+   'Clinical ventures that clear their gates raise, co-found, or hand off to a partner studio',
+   'Potential investment in the strongest ventures at the end of each cohort',
+   'An outcomes review with your leadership, and the option to renew']),
+]
+years = ''.join(f'<div><h3 class="{c}">{t}</h3><ul class="bul">' + ''.join(f'<li>{x}</li>' for x in xs) + '</ul></div>' for c, t, xs in YEARS)
+CRIT = [
+ ('A portfolio worth working', 'Available technologies in health, medical devices, or life sciences, and a tech-transfer office with time to engage.', 'You might be surprised by what IP can be reconfigured for healthcare. Let us take a look.'),
+ ('A champion on campus', 'A dean, chair, or faculty lead who will open doors to students and departments.', ''),
+ ('Students who want to build', 'Engineering, business, health, and design students, undergraduate and graduate.', ''),
+ ('Clinical access', 'A health system or clinics where students can shadow. A strong plus, not a requirement.', ''),
+ ('Openness to the model', 'Willingness to let student teams work on university IP under your existing policies.', ''),
+]
+crit = ''.join(f'<div><h3>{t}</h3><p>{d}</p>' + (f'<p class="aside">{a}</p>' if a else '') + '</div>' for t, d, a in CRIT)
+PROC = [
+ ('Expression of interest', 'A short form: your office, your champion, your clinical partners.'),
+ ('Intro call', 'Thirty minutes with Parker on your portfolio and programs.'),
+ ('Portfolio review', 'We review a sample of your available technologies and share what we find. No cost.'),
+ ('Letter of intent', 'Non-binding. It names a point person and the scope, and keeps IP under your policies.'),
+]
+proc = ''.join(f'<li{" class=\"end\"" if i == 3 else ""}><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(PROC))
+EOI = 'partner-interest.html?type=university'
+
+universities = f'''<section class="dark uni-hero">
+  <div class="wrap">
+    <div class="split">
+      <h1>We are selecting partner universities for 2027 to 2030.</h1>
+      <div>
+        <p class="lead">A three-year cycle begins in June 2027. We take on six universities per cycle, so each campus gets a program built around its own portfolio, students, and clinical partners.</p>
+        <div class="btns">
+          <a class="btn btn-white" href="{EOI}">Submit an expression of interest</a>
+          <a class="btn btn-line-white" href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes with Parker</a>
+        </div>
+      </div>
+    </div>
+    <div class="tlw">
+      <div class="rail" aria-hidden="true"></div>
+      <ol class="tl" aria-label="Selection timeline">
+        <li class="now"><p class="when">Open now</p><p class="what">Expressions of interest</p></li>
+        <li><p class="when">January to March 2027</p><p class="what">Portfolio reviews and campus conversations</p></li>
+        <li><p class="when">April 2027</p><p class="what">Partners selected</p></li>
+        <li><p class="when">June 2027</p><p class="what">Cycle begins on campus</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    {sec_head('What a partnership includes')}
+    <div class="yrs">{years}</div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><h2>What we look for</h2><p class="crit-note">We don&#8217;t expect a partner to meet every criterion. These are what make a campus more competitive.</p></div>
+    <div class="crit">{crit}</div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    {sec_head('How selection works')}
+    <ol class="seq">{proc}</ol>
+    <div class="btns" style="margin-top:28px">
+      <a class="btn btn-ink" href="{EOI}">Submit an expression of interest</a>
+      <a class="btn btn-line" href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes with Parker</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec mist">
+  <div class="wrap">
+    {sec_head('For your tech-transfer office', 'Student teams carry your technologies toward their original goal or into markets no one has looked at, and the clinical needs our students surface get checked against your portfolio. The companies and the credit stay with your community.')}
+    {{EXCHANGE_TTO}}
+  </div>
+</section>'''
 
 # ---------------------------------------------------------------- PARTNERS
 def exchange(give, get):
     g = ''.join(f'<li>{x}</li>' for x in give)
     r = ''.join(f'<li>{x}</li>' for x in get)
-    return f'<div class="exchange"><div><h4>You provide</h4><ul>{g}</ul></div><div><h4>You receive</h4><ul>{r}</ul></div></div>'
+    return f'<div class="exchange"><div><h3>You provide</h3><ul>{g}</ul></div><div><h3>You receive</h3><ul>{r}</ul></div></div>'
 
-partners = f'''<section class="page-hero">
+universities = universities.replace('{EXCHANGE_TTO}', exchange(
+    ['A non-confidential list of available technologies', 'A point of contact in your office', 'Openness to student-led licensing conversations'],
+    ['A sweep of your portfolio, with a market read on the technologies that show promise', 'Trained student teams working your portfolio', 'IP programming for students long before any agreement is negotiated', 'Spinouts and outcomes you can report']))
+
+page('universities.html', 'Partner universities, 2027 to 2030',
+     'BMTT is selecting partner universities for a three-year cycle beginning June 2027. What a partnership includes, what we look for, and how selection works.',
+     universities)
+
+PARTNERS = [
+ ('departments', 'Departments and faculty', 'A venture curriculum that fits how your department already teaches, with BMTT carrying the delivery. Faculty keep their role, and student ideas, including capstone and senior design work, keep moving past graduation.',
+  'Book a free workshop', 'department',
+  ['A faculty champion', 'Access to interested students', 'A semester window for a cohort or course'],
+  ['Well-defined clinical gaps, documented by students, to inform your faculty&#8217;s research', 'A free mission-plan workshop or virtual guest lecture', 'An extracurricular cohort, a full course, or modules for an existing syllabus', 'Participation, milestone, and outcome data for your reporting', 'Ventures, patents, publications, and awards your department can point to', 'A route for capstone and senior design projects to continue as ventures']),
+ ('clinical', 'Clinical partners', 'Your clinicians know the problems that cost time, money, and outcomes. Trained student teams turn the ones you prioritize into scoped problems, analyses, and early prototypes, and you see the results as the work develops.',
+  'Propose a needs pilot', 'clinical',
+  ['A named champion (students follow your shadowing, privacy, and confidentiality requirements)', 'A short list of unmet needs each cycle', 'A set number of shadowing slots per semester'],
+  ['Needs assessments written up for your innovation or quality office', 'Market, competitor, and IP landscape reports on the needs you prioritize', 'Lean prototypes and proofs of concept on selected needs', 'Opportunities to pilot solutions to your own problems', 'Advisory roles for clinicians who contribute, and inventorship where contributions qualify']),
+ ('studios', 'Venture studios and investors', 'Validated, de-risked foundations built to your own criteria, in exchange for an equity position. You see vetted deal flow without paying to source and de-risk it.',
+  'Share your criteria', 'studio',
+  ['The criteria a foundation must meet for you to take a serious look', 'A point of contact for reviewing foundations', 'Indicative equity terms for handed-off ventures'],
+  ['A foundation package: validated problem and evidence, IP position, team, de-risking completed, and proposed equity', 'Gate reviews written to mirror your checklist', 'Heavily regulated opportunities de-risked before they reach you', 'Co-investment opportunities alongside BMTT-built companies']),
+]
+partner_secs = ''.join(f'''<section class="partner" id="{a}">
+    <div class="side"><h2>{t}</h2><p>{d}</p><a class="btn btn-ink" href="partner-interest.html?type={ty}">{b}</a></div>
+    {exchange(g, r)}
+  </section>''' for a, t, d, b, ty, g, r in PARTNERS)
+
+partners = f'''{head('Partner with BMTT.', 'Most partnerships start with one concrete, low-lift step and grow from there. Universities and tech-transfer offices apply through our partner selection.', f'<nav class="jump" aria-label="Partner types" style="margin-top:28px"><a href="universities.html">For universities</a><a href="#departments">Departments and faculty</a><a href="#clinical">Clinical partners</a><a href="#studios">Venture studios</a><a href="students.html">Students</a></nav>')}
+
+<section class="sec">
   <div class="wrap">
-    <h1>Partner with BMTT.</h1>
-    <p class="lead">Most partnerships start with one concrete, low-lift step, and grow from there.</p>
-    <nav class="jump" aria-label="Partner types">
-      <a href="#tech-transfer">Tech-transfer offices</a><a href="#departments">Departments and faculty</a><a href="#clinical">Clinical partners</a><a href="#studios">Venture studios</a><a href="students.html">Students</a>
-    </nav>
+    <div class="callout" style="margin-bottom:56px">
+      <p><b>Universities and tech-transfer offices</b>We are selecting partner universities for a three-year cycle beginning June 2027.</p>
+      <a class="btn btn-white" href="universities.html">See partner selection</a>
+    </div>
+    {partner_secs}
   </div>
 </section>
 
-<div class="wrap">
-  <section class="partner" id="tech-transfer">
-    <div class="partner-side">
-      <h2>Tech-transfer offices</h2>
-      <p>We help your office move more of its portfolio to market by putting your institution&#8217;s existing strengths to work: its students, faculty, clinical relationships, and alumni network. Student teams carry your technologies toward their original goal or into markets no one has looked at, and the clinical needs our students surface get checked against your portfolio. The companies and the credit stay with your community.</p>
-      <a class="btn btn-primary" href="partner-interest.html?type=university">Request a portfolio sweep</a>
-    </div>
-    <div>
-      {exchange(['A non-confidential list of available technologies', 'A point of contact in your office', 'Openness to student-led licensing conversations'],
-                ['A free sweep of your portfolio, with a market read on the technologies that show promise', 'Trained student teams working your portfolio', 'IP programming for students long before any agreement is negotiated, so licensing conversations start better informed', 'Spinouts and outcomes you can report'])}</div>
-  </section>
-
-  <section class="partner" id="departments">
-    <div class="partner-side">
-      <h2>Departments and faculty</h2>
-      <p>A venture curriculum that fits how your department already teaches, with BMTT carrying the delivery. Faculty keep their role, our wins become your wins, and student ideas, including capstone and senior design work, keep moving past graduation.</p>
-      <a class="btn btn-primary" href="partner-interest.html?type=department">Book a free workshop</a>
-    </div>
-    <div>
-      {exchange(['A faculty champion', 'Access to students in biomedical engineering, engineering, business, and pre-health', 'A semester window for a cohort or course'],
-                ['A pipeline of distinct clinical needs, documented by students, for your faculty to innovate around', 'A free mission-plan workshop or virtual guest lecture', 'Plug-and-play options: an extracurricular cohort, a full course, or modules that slot into an existing syllabus', 'Aggregate data for your reporting: participation, milestones, and outcomes', 'Shared wins: ventures, patents, publications, and awards your department can point to', 'Student benefits you can use as recruiting assets for prospective students', 'A route for capstone and senior design projects to continue as ventures'])}
-    </div>
-  </section>
-
-  <section class="partner" id="clinical">
-    <div class="partner-side">
-      <h2>Clinical partners</h2>
-      <p>Your clinicians know the problems that cost time, money, and outcomes. Trained student teams turn the ones you prioritize into scoped problems, analyses, and early prototypes, and you see the results as the work develops.</p>
-      <a class="btn btn-primary" href="partner-interest.html?type=clinical">Propose a needs pilot</a>
-    </div>
-    <div>
-      {exchange(['A named champion (students follow your shadowing, privacy, and confidentiality requirements)', 'A short list of unmet needs each cycle', 'A set number of shadowing slots per semester for pre-health students'],
-                ['Needs assessments written up for your innovation or quality office', 'Market, competitor, and IP landscape reports on the needs you prioritize', 'Lean prototypes and proofs of concept on selected needs', 'Opportunities to pilot solutions to your own problems', 'Recognition for clinicians who contribute, including advisory roles and inventorship where contributions qualify', 'Trained students available for innovation and quality-improvement projects'])}
-    </div>
-  </section>
-
-  <section class="partner" id="studios">
-    <div class="partner-side">
-      <h2>Venture studios and investors</h2>
-      <p>Validated, de-risked foundations built to your own criteria, in exchange for an equity position. You get vetted deal flow without paying to source and de-risk it.</p>
-      <a class="btn btn-primary" href="partner-interest.html?type=studio">Share your criteria</a>
-    </div>
-    <div>
-      {exchange(['The criteria a foundation must meet for you to take a serious look', 'A point of contact for reviewing foundations', 'Indicative equity terms for fed-out ventures'],
-                ['A foundation package: validated problem and evidence, IP position, team, de-risking completed, and proposed equity', 'Gate reviews written to mirror your checklist', 'Heavily regulated opportunities de-risked before they reach you', 'Co-investment opportunities alongside BMTT-built companies'])}
-    </div>
-  </section>
-
-</div>
-
-{CTA.replace('<a class="btn btn-light" href="partners.html">See partnership options</a>', '<a class="btn btn-light" href="model.html">See how it works</a>')}'''
+{CTA}'''
 
 page('partners.html', 'Partners',
-     'How tech-transfer offices, departments, clinical partners, venture studios, and students work with BMTT, and what each receives.',
+     'How departments, clinical partners, venture studios, and universities work with BMTT, and what each receives.',
      partners)
-
 
 # ---------------------------------------------------------------- STUDENTS
 STUD_FAQ_Q = ['When should students get involved?', 'Do students have to co-found a company with BMTT?', 'Who owns the IP?', 'Why focus on students?']
 stud_faq = ''.join(f'<details><summary>{q}</summary><div class="a">{"".join(f"<p>{p}</p>" for p in a)}</div></details>' for q, a in FAQ if q in STUD_FAQ_Q)
 
-students = f'''<section class="page-hero">
-  <div class="wrap">
-    <h1>Learn translation by building a company.</h1>
-    <p class="lead">BMTT teaches students to spot unmet clinical needs, shape one into a well-scoped problem, test a lean prototype, and build a company around it, step by step, with university technology and a venture studio behind you. Open to undergraduate and graduate students in every year and major.</p>
-    <div class="btns hero-actions">
-      <a class="btn btn-primary" href="get-involved.html">Get engaged</a>
-      <a class="textlink" href="#pipeline">See the pipeline<span aria-hidden="true"> &#8595;</span></a>
-    </div>
-    <nav class="jump" aria-label="On this page">
-      <a href="#early">Our approach</a><a href="#pipeline">The pipeline</a><a href="#gains">What you gain</a><a href="#curriculum">Curriculum</a><a href="#involvement">Your involvement</a><a href="#join">How to join</a><a href="#student-faq">FAQ</a>
-    </nav>
-  </div>
-</section>
+GAINS = [
+ ('Inventorship and authorship', 'On patents and publications where your contributions qualify. BMTT may fund patent filings it decides to pursue.'),
+ ('Clinical exposure', 'Shadowing and a pipeline into medical settings.'),
+ ('Customer discovery', 'Interviews with clinicians, patients, and buyers, and early product-market fit work.'),
+ ('Market strategy', 'Market analysis and entry planning on a live venture.'),
+ ('Venture fundamentals', 'How studios, investors, and startups operate, with connections to each.'),
+ ('A portfolio of work', 'Evidence that strengthens medical school, graduate school, and industry applications.'),
+ ('Co-founder potential', 'Contributors to a venture BMTT pursues may be invited to join as co-founders.'),
+ ('Internship credit', 'Where your program allows it.'),
+]
+gains = ''.join(f'<li><strong>{t}</strong><span>{d}</span></li>' for t, d in GAINS)
+TRACK = [
+ ('Source clinical needs', 'Shadowing and outreach with clinicians surface problems that rarely reach a lab.'),
+ ('Scope the problem', 'Who is affected, how often, what it costs, and what success looks like.'),
+ ('Analyze the market', 'Market sizing, competitors, reimbursement path, and a check against available university IP.'),
+ ('Run customer discovery', 'Interviews with clinicians, patients, and buyers confirm the problem and test early concepts.'),
+ ('Build a lean prototype', 'The smallest prototype or MVP that tests the riskiest assumption, put in front of users fast.'),
+ ('Validate for scale', 'Growth potential, risk, and engineering viability, leading to a partner, a studio, or a company.'),
+]
+track = ''.join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in TRACK)
+SROUTES = [
+ ('If you want to keep building', 'Co-found with us', 'If invited, join the company as a founder, with BMTT as institutional co-founder.'),
+ ('If your time is limited', 'Stay on as an advisor', 'Keep a hand in the venture you helped shape while you focus on school, training, or a new role.'),
+ ('If you are moving on', 'Hand it forward', 'BMTT builds the venture in-house or with a partner. Your contributions stay credited.'),
+ ('If BMTT passes', 'Build it yourself', 'We can guide you through the translational process so you can develop the company on your own.'),
+]
+sroutes = ''.join(f'<div class="route"><p class="when">{w}</p><h3>{t}</h3><p>{d}</p></div>' for w, t, d in SROUTES)
+BG = [
+ ('Engineering', ['CAD and prototyping', 'Patents and regulatory', 'Startup and business development', 'Employment opportunities']),
+ ('Business and finance', ['Due diligence and financial modeling', 'Fundraising and pitching', 'Founder opportunities', 'Venture capital connections']),
+ ('Pre-health', ['Shadowing and clinical access', 'Medical and translational science', 'Patent and publication opportunities']),
+ ('Marketing and design', ['Market analysis', 'Customer discovery', 'Market entry strategy', 'Employment opportunities']),
+]
+bg = ''.join(f'<div><h3>{t}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in xs) + '</ul></div>' for t, xs in BG)
 
-<section class="section" id="early">
+students = f'''{head('Learn translation by building a company.', 'BMTT teaches students to spot unmet clinical needs, shape one into a well-scoped problem, test a lean prototype, and build a company around it, with university technology and a venture studio behind you. Free and open to undergraduate and graduate students in every year and major.', '<div class="btns"><a class="btn btn-ink" href="get-involved.html">Get engaged</a><a class="textlink" href="#pipeline">See the pipeline</a></div>')}
+
+<section class="sec" id="early">
   <div class="wrap">
-    <div class="section-head">
-      <h2>We start before the idea and teach by doing.</h2>
-      <p class="lead">Most students meet entrepreneurship late, if at all, once a project is already tied to a course and a grade. We recruit undergraduate and graduate students across all years and majors and give them translational experience before an idea is locked in.</p>
-    </div>
+    {sec_head('We start before the idea', 'Most students meet entrepreneurship late, once a project is already tied to a course and a grade. We give students translational experience before an idea is locked in.')}
     <ol class="trio">
-      <li><h3>Identify</h3><p>Students learn to spot unmet needs in clinical settings and in university portfolios, and to tell a real problem from an interesting one.</p></li>
-      <li><h3>Scope</h3><p>Each need becomes a well-scoped problem statement that a team, a clinician, and an investor can all evaluate.</p></li>
-      <li><h3>Build</h3><p>Students then build a company around it step by step, with customer interviews, university IP, and reviews from people who fund and build companies.</p></li>
+      <li><h3>Identify</h3><p>Learn to spot unmet needs in clinical settings and in university portfolios, and to tell a real problem from an interesting one.</p></li>
+      <li><h3>Scope</h3><p>Turn a need into a problem statement that a team, a clinician, and an investor can all evaluate.</p></li>
+      <li><h3>Build</h3><p>Build a company around it with customer interviews, university IP, and reviews from people who fund and build companies.</p></li>
     </ol>
-    <div class="gains" id="gains">
-      <h3>What students take with them</h3>
-      <ul class="ticks cols">
-        <li><strong>Inventorship and authorship</strong><span>On patents and publications where their contributions qualify. BMTT may fund patent filings it decides to pursue.</span></li>
-        <li><strong>Clinical exposure</strong><span>Shadowing and a pipeline into medical settings.</span></li>
-        <li><strong>Customer discovery</strong><span>Interviews with clinicians, patients, and buyers, and early product-market fit work.</span></li>
-        <li><strong>Market strategy</strong><span>Market analysis and entry planning on a live venture.</span></li>
-        <li><strong>Venture fundamentals</strong><span>How studios, VCs, and startups operate, with connections to each.</span></li>
-        <li><strong>A portfolio of work</strong><span>Evidence that strengthens medical school, graduate school, and industry applications.</span></li>
-        <li><strong>Co-founder potential</strong><span>Contributors to a venture BMTT pursues may be invited to join as co-founders.</span></li>
-        <li><strong>Internship credit</strong><span>Where a student&#8217;s program allows it.</span></li>
-      </ul>
-    </div>
   </div>
 </section>
 
-<section class="section band" id="pipeline">
+<section class="sec mist" id="pipeline">
   <div class="wrap">
-    <div class="section-head">
-      <h2>From bedside observation to a company plan.</h2>
-      <p class="lead">Six steps, each taught and then practiced on a live need. Teams prototype early and cheaply, and check their needs against available university IP so a strong problem can meet an existing technology.</p>
-    </div>
-    <ol class="track-steps"><li><h3>Source clinical needs</h3><p>Shadowing and outreach with clinicians surface pain points, many of which never reach a lab.</p></li><li><h3>Scope the problem</h3><p>Each need becomes a problem statement: who is affected, how often, what it costs, and what success looks like.</p></li><li><h3>Analyze the market</h3><p>Market sizing, competitors, reimbursement path, and a check against available university IP.</p></li><li><h3>Run customer discovery</h3><p>Interviews with clinicians, patients, and buyers confirm the problem and test early solution concepts.</p></li><li><h3>Build a lean prototype</h3><p>The smallest prototype or MVP that tests the riskiest assumption, built cheaply and put in front of users fast.</p></li><li><h3>Validate for scale</h3><p>Growth potential, risk, and engineering viability, leading to a strategic partner, a studio, or a company.</p></li></ol>
+    {sec_head('From bedside observation to a company plan', 'Six steps, each taught and then practiced on a live need. Teams prototype early and cheaply, and check their needs against available university IP.')}
+    <ol class="seq g3" style="--n:3">{track}</ol>
     <div class="examples">
-      <p class="label">Needs our student teams have pursued include</p>
+      <p>Needs our student teams have pursued include</p>
       <ul><li>Therapeutic glove for stroke recovery</li><li>Redesigned NICU beds</li><li>At-home allergy reduction kit</li><li>Comfortable POTS screening device</li><li>Hyper-localized drug delivery catheter</li></ul>
     </div>
   </div>
 </section>
 
-<section class="section" id="by-background">
+<section class="sec" id="gains">
   <div class="wrap">
-    <div class="by-bg"><div class="section-head"><h2>What you gain, by background.</h2><p class="lead">Open to every major. Each discipline brings something a venture needs, and each takes away skills its own career will use.</p></div><div class="bg-grid"><div><h4>Engineering</h4><ul><li>CAD and prototyping</li><li>Patents and regulatory</li><li>Startup and business development skills</li><li>Employment opportunities</li></ul></div><div><h4>Business and finance</h4><ul><li>Due diligence and financial modeling</li><li>Fundraising and pitching</li><li>Founder opportunities</li><li>Venture capital connections</li></ul></div><div><h4>Pre-health</h4><ul><li>Shadowing access and a clinical pipeline</li><li>Medical and translational science exposure</li><li>Patent and publication opportunities</li></ul></div><div><h4>Marketing and design</h4><ul><li>Market analysis</li><li>Customer discovery tools</li><li>Market entry strategy</li><li>Employment opportunities</li></ul></div></div><p class="small">Internship credit is available where your program allows it.</p></div>
+    {sec_head('What you take with you')}
+    <ul class="gains">{gains}</ul>
   </div>
 </section>
 
-<section class="section band" id="curriculum">
+<section class="sec" id="by-background">
   <div class="wrap">
-    <div class="section-head">
-      <h2>What the curriculum covers.</h2>
-      <p class="lead">Every module is practical and ends in work the team applies to its own need or technology. Students leave with skills they keep whether they found a company, head to medical school, or join industry.</p>
-    </div>
-    <ul class="curr"><li>Clinical needs finding and problem scoping</li><li>Reading and vetting a patent</li><li>Customer discovery: the right questions to the right people</li><li>Essentials of market research</li><li>Lean prototyping and MVPs</li><li>Intro to CAD and 3D printing</li><li>Intro to web development</li><li>Intellectual property</li><li>Biomedical business models, liquidity events, and exits</li><li>Venture firms, studios, incubators, and accelerators</li><li>Financials and key metrics</li><li>Elements of a successful pitch</li><li>Professional development</li><li>Guest experts as topics arise</li></ul>
+    {sec_head('What you gain, by background', 'Open to every major. Each discipline brings something a venture needs and takes away skills its own career will use.')}
+    <div class="bg-grid">{bg}</div>
   </div>
 </section>
 
-<section class="section" id="involvement">
+<section class="sec mist" id="curriculum">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Where you go from here.</h2>
-      <p class="lead">Every student is encouraged to pursue entrepreneurship. When BMTT co-develops a venture and invests in its IP, BMTT holds first rights to it, and roles for the students who built it are agreed case by case. When BMTT passes on an opportunity, we can help you take it forward yourself.</p>
-    </div>
-    <div class="routes four">
-      <div class="route"><div class="label">If you want to keep building</div><h3>Co-found with us</h3><p>If invited, join the company as a founder, with BMTT as institutional co-founder bringing process, continuity, and credibility with investors.</p></div>
-      <div class="route"><div class="label">If your time is limited</div><h3>Stay on as an advisor</h3><p>Keep a hand in the venture you helped shape while you focus on school, training, or a new role.</p></div>
-      <div class="route"><div class="label">If you are moving on</div><h3>Hand it forward</h3><p>BMTT builds the venture in-house or with a partner. Your contributions stay credited.</p></div>
-      <div class="route"><div class="label">If BMTT passes</div><h3>Build it yourself</h3><p>We can guide you through the translational process so you can develop the company on your own.</p></div>
-    </div>
+    {sec_head('What the curriculum covers', 'Every module is practical and ends in work the team applies to its own need or technology.')}
+    <ul class="curr"><li>Clinical needs finding and problem scoping</li><li>Reading and vetting a patent</li><li>Customer discovery</li><li>Market research essentials</li><li>Lean prototyping and MVPs</li><li>Intro to CAD and 3D printing</li><li>Intro to web development</li><li>Intellectual property</li><li>Biomedical business models and exits</li><li>Venture firms, studios, incubators, and accelerators</li><li>Financials and key metrics</li><li>Building a pitch</li><li>Professional development</li><li>Guest experts as topics come up</li></ul>
   </div>
 </section>
 
-<section class="section band" id="join">
+<section class="sec" id="involvement">
   <div class="wrap">
-    <div class="section-head">
-      <h2>How to join.</h2>
-      <p class="lead">Cohorts are free and open to undergraduate and graduate students in every year and major. Join with a team of three to five or on your own, and we will help you find teammates. If your university is not a partner yet, reach out anyway.</p>
-    </div>
-    <ul class="join-asks">
-      <li><h3>A team, or a wish to join one</h3><p>Come with three to five people, or come alone and we will help you find a team.</p></li>
+    {sec_head('Where you go from here', 'When BMTT co-develops a venture and invests in its IP, BMTT holds first rights to it, and roles for the students who built it are agreed case by case. When BMTT passes, we can help you take it forward yourself.')}
+    <div class="routes" style="--n:4">{sroutes}</div>
+  </div>
+</section>
+
+<section class="sec mist" id="join">
+  <div class="wrap">
+    {sec_head('How to join', 'Cohorts are free and open to undergraduate and graduate students in every year and major. Come with a team or on your own, and we will help you find teammates. If your university is not a partner yet, reach out anyway.')}
+    <ul class="trio">
+      <li><h3>A team, or a wish to join one</h3><p>Bring teammates, or come alone and we will help you find a team.</p></li>
       <li><h3>Steady weekly time</h3><p>Consistent hours through the cohort. The program is self-paced, with reviews at each gate.</p></li>
-      <li><h3>Curiosity about a real problem</h3><p>Clinical or commercial. You do not need an idea to start; finding one is part of the program.</p></li>
+      <li><h3>Curiosity about a real problem</h3><p>You do not need an idea to start. Finding one is part of the program.</p></li>
     </ul>
-    <div class="btns"><a class="btn btn-primary" href="get-involved.html">Get engaged</a></div>
+    <div class="btns" style="margin-top:32px"><a class="btn btn-ink" href="get-involved.html">Get engaged</a></div>
   </div>
 </section>
 
-<section class="section" id="student-faq">
-  <div class="wrap split">
-    <h2>Student questions.</h2>
+<section class="sec" id="student-faq">
+  <div class="wrap">
+    {sec_head('Student questions')}
     <div class="faq">{stud_faq}</div>
   </div>
 </section>
 
-<section class="cta"><div class="cta-inner">
-  <div class="wrap">
+<section class="dark cta">
+  <div class="wrap grid">
     <div>
       <h2>Ready to build something?</h2>
-      <p>Tell us a little about yourself and your university. We will point you to the next opportunity.</p>
+      <p>Tell us a little about yourself and your university, and we will point you to the next opportunity.</p>
     </div>
     <div class="btns">
-      <a class="btn btn-light" href="get-involved.html">Get engaged</a>
-      <a class="btn btn-line-light" href="model.html">How the studio works</a>
+      <a class="btn btn-white" href="get-involved.html">Get engaged</a>
+      <a class="btn btn-line-white" href="model.html">How BMTT works</a>
     </div>
   </div>
-</div></section>'''
+</section>'''
 
 page('students.html', 'Students',
      'Learn translation by doing: find clinical needs, scope a problem, test a lean prototype, and build a company around it with BMTT. Free for undergraduate and graduate students.',
      students)
 
-# ---------------------------------------------------------------- TEAM
 PEOPLE = [
  ('JC', 'i', 'Jake Crandall', 'Director of Beating Down Doors',
   'U.S. Army veteran with eight years of service and a career defined by showing up for others. Jake is founder and CEO of Blackhawk Services, a Service-Disabled Veteran-Owned small business providing heavy equipment hauling across the contiguous 48 states, and the former owner and COO of TF Property Solutions, a nationwide staffing firm for distribution and manufacturing. He backed BMTT because of what he saw firsthand, and he brings the relentless, mission-first energy that opens doors others do not know exist.',
   'https://www.linkedin.com/in/thejakecrandall/'),
 ]
-people = ''.join(f'''<article class="person"><div class="av {c}" aria-hidden="true">{ini}</div><div><h3>{n}</h3><div class="role">{r}</div><p>{b}</p><div class="links"><a href="{li}" target="_blank" rel="noopener">LinkedIn</a></div></div></article>''' for ini, c, n, r, b, li in PEOPLE)
+people = ''.join(f'''<article class="person"><div class="av" aria-hidden="true">{ini}</div><div><h3>{n}</h3><p class="role">{r}</p><p>{b}</p><div class="links"><a href="{li}" target="_blank" rel="noopener">LinkedIn</a></div></div></article>''' for ini, c, n, r, b, li in PEOPLE)
 
-team = f'''<section class="page-hero">
-  <div class="wrap">
-    <h1>Built by people who have taken ideas from the lab to the market.</h1>
-    <p class="lead">BMTT is led by a biomedical engineer and venture investor who has licensed university technology, built companies around it, and trained students to do the same.</p>
-  </div>
-</section>
 
-<section class="section">
+# ---------------------------------------------------------------- TEAM
+team = f'''{head('Built by people with rich translational history.', 'BMTT is led by a biomedical engineer and venture investor who has licensed university technology, built companies around it, and trained students to do the same.', cls=' compact')}
+
+<section class="sec">
   <div class="wrap">
-    <article class="lead-card">
+    <article class="lead-card" style="border-top:2px solid var(--ink);padding-top:40px">
       <picture class="headshot"><source srcset="parker-brewster.webp" type="image/webp"><img src="parker-brewster.png" alt="Parker Brewster" width="480" height="480" loading="eager" decoding="async"></picture>
       <div>
         <h2>Parker Brewster, PhD</h2>
-        <div class="role">Founder and CEO</div>
-        <p>Parker Brewster is a biomedical engineer and entrepreneur who has spent his career moving technology out of labs and into companies. His first venture, built in high school around a patented alternative to angioplasty, carried him through accelerators in college and into venture capital. He holds three engineering degrees, including a PhD in Biomedical Engineering, with research in drug delivery and surface-eroding implants.</p>
-        <p>He has personally licensed university technology and built startups around it, raised more than $6 million in non-dilutive capital including an NIH STTR, and helped founders raise over $20 million. Across more than seven years in venture he has worked with six-plus venture capital firms, led technical due diligence for one of the world&#8217;s largest angel networks, and completed VC University&#8217;s Life Sciences cohort on full scholarship. He is a former NIH fellow at the National Center for Advancing Translational Sciences, where he led research on AI in healthcare.</p>
-        <p>He serves as Head of Programs at <a href="https://xfoundry.org" target="_blank" rel="noopener">xFoundry</a> and as faculty at the University of Maryland&#8217;s Clark School of Engineering. He is the author of <em>From Shelf to Startup</em>. He has designed and taught undergraduate and MBA courses on technology commercialization, mentored more than 20 startups, and sits on the boards of four companies.</p>
+        <p class="role">Founder and CEO</p>
+        <div class="prose">
+          <p>Parker Brewster is a biomedical engineer and entrepreneur who has spent his career moving technology out of labs and into companies. His first venture, built in high school around a patented alternative to angioplasty, carried him through accelerators in college and into venture capital. He holds three engineering degrees, including a PhD in Biomedical Engineering, with research in drug delivery and surface-eroding implants.</p>
+          <p>He has personally licensed university technology and built startups around it, raised more than $6 million in non-dilutive capital including an NIH STTR, and helped founders raise over $20 million. Across more than seven years in venture he has worked with six-plus venture capital firms, led technical due diligence for one of the world&#8217;s largest angel networks, and completed VC University&#8217;s Life Sciences cohort on full scholarship. He is a former NIH fellow at the National Center for Advancing Translational Sciences, where he led research on AI in healthcare.</p>
+          <p>He serves as Head of Programs at <a href="https://xfoundry.org" target="_blank" rel="noopener">xFoundry</a> and as faculty at the University of Maryland&#8217;s Clark School of Engineering. He has designed and taught undergraduate and MBA courses on technology commercialization, mentored more than 20 startups, and sits on the boards of four companies.</p>
+        </div>
         <ul class="creds">
           <li>PhD, Biomedical Engineering</li><li>Former NIH NCATS fellow</li><li>Founder, Interval Therapeutics</li><li>Founder, Innovative Heart Technologies</li><li>20+ startups mentored</li>
         </ul>
-        <div class="links"><a href="https://www.linkedin.com/in/parker-brewster/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:{EMAIL}">Email</a></div>
+        <div class="links"><a href="https://www.linkedin.com/in/parker-brewster/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:{EMAIL}">Email</a><a href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes</a></div>
       </div>
     </article>
     <div class="people">{people}</div>
-
     <aside class="book">
       <div>
         <h3>From Shelf to Startup</h3>
-        <p>Parker&#8217;s playbook for building ideas that don&#8217;t collect dust. Adopted at several universities and woven into BMTT&#8217;s curriculum.</p>
+        <p>Parker&#8217;s playbook for building ideas that don&#8217;t collect dust, adopted at several universities.</p>
       </div>
-      <a class="btn btn-ghost" href="https://www.amazon.com/Shelf-Startup-playbook-transforming-thriving/dp/B0FVNTYSDN" target="_blank" rel="noopener">Now on Amazon</a>
+      <a class="btn btn-line" href="https://www.amazon.com/Shelf-Startup-playbook-transforming-thriving/dp/B0FVNTYSDN" target="_blank" rel="noopener">See it on Amazon</a>
     </aside>
   </div>
 </section>
 
-<section class="cta"><div class="cta-inner">
-  <div class="wrap">
+<section class="dark cta">
+  <div class="wrap grid">
     <div>
       <h2>Help build BMTT.</h2>
-      <p>We have a rotating advisory board and are actively adding advisors, venture partners, and program and operations managers. If BMTT is something you want to be part of, reach out.</p>
+      <p>We have a rotating advisory board and are adding advisors, venture partners, and program and operations managers.</p>
     </div>
     <div class="btns">
-      <a class="btn btn-light" href="join.html">Express interest</a>
-      <a class="btn btn-line-light" href="contact.html">Contact us</a>
+      <a class="btn btn-white" href="join.html">Express interest</a>
+      <a class="btn btn-line-white" href="contact.html">Contact us</a>
     </div>
   </div>
-</div></section>'''
+</section>'''
 
 page('team.html', 'Team',
      'Meet the people behind Biomedical Think-Tank, and how to join the team.', team)
 
 # ---------------------------------------------------------------- CONTACT
 CONTACTS = [
- ('University or tech-transfer office', 'Ask about a free portfolio sweep or bringing a cohort to your campus.', 'Partner interest form', 'partner-interest.html?type=university'),
+ ('University or tech-transfer office', 'Apply for partner selection for the 2027 to 2030 cycle, or ask about a portfolio review.', 'Expression of interest', 'partner-interest.html?type=university'),
  ('Department or faculty member', 'Bring a workshop, a cohort, or course modules to your students.', 'Partner interest form', 'partner-interest.html?type=department'),
  ('Clinical or healthcare organization', 'Share the needs you want worked and the support you can offer.', 'Partner interest form', 'partner-interest.html?type=clinical'),
  ('Venture studio or investor', 'Tell us what a foundation needs to show for you to take a serious look.', 'Partner interest form', 'partner-interest.html?type=studio'),
  ('Student', 'Undergraduate or graduate, any year or major. Tell us about yourself and your university.', 'Student interest form', 'get-involved.html'),
  ('Joining the team', 'Advisors, venture partners, and program and operations roles.', 'Team interest form', 'join.html'),
 ]
-cards = ''.join(f'<li><h3>{h}</h3><p>{p}</p><a class="btn btn-ghost" href="{u}">{b}</a></li>' for h, p, b, u in CONTACTS)
+cards = ''.join(f'<li><h3>{h}</h3><p>{p}</p><a class="btn btn-line" href="{u}">{b}</a></li>' for h, p, b, u in CONTACTS)
 
-contact = f'''<section class="page-hero">
-  <div class="wrap">
-    <h1>Start with a conversation.</h1>
-    <p class="lead">Choose the option closest to you. Each one opens a short form, and we follow up by email. For anything else, write to us directly.</p>
-  </div>
-</section>
-<section class="section">
+contact = f'''{head('Start with a conversation.', 'Pick the option closest to you. Each opens a short form, and we follow up by email. You can also book 30 minutes with Parker directly.', f'<div class="btns"><a class="btn btn-ink" href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes with Parker</a></div>')}
+<section class="sec">
   <div class="wrap">
     <ul class="contact-list">{cards}</ul>
   </div>
 </section>
-<section class="section band">
+<section class="sec mist">
   <div class="wrap">
-    <h2 style="margin-bottom:40px">Reach us directly.</h2>
+    {sec_head('Reach us directly')}
     <div class="direct">
-      <div><div class="k">Email</div><a href="mailto:{EMAIL}">{EMAIL}</a></div>
-      <div><div class="k">Parker on LinkedIn</div><a href="https://www.linkedin.com/in/parker-brewster/" target="_blank" rel="noopener">Parker Brewster</a></div>
-      <div><div class="k">Company on LinkedIn</div><a href="https://www.linkedin.com/company/biomedical-think-tank/" target="_blank" rel="noopener">Biomedical Think-Tank</a></div>
+      <div><p class="k">Email</p><a href="mailto:{EMAIL}">{EMAIL}</a></div>
+      <div><p class="k">Calendar</p><a href="{BOOK}" target="_blank" rel="noopener">Book 30 minutes with Parker</a></div>
+      <div><p class="k">Parker on LinkedIn</p><a href="https://www.linkedin.com/in/parker-brewster/" target="_blank" rel="noopener">Parker Brewster</a></div>
+      <div><p class="k">Company on LinkedIn</p><a href="https://www.linkedin.com/company/biomedical-think-tank/" target="_blank" rel="noopener">Biomedical Think-Tank</a></div>
     </div>
   </div>
 </section>'''
 
 page('contact.html', 'Contact',
-     'Contact Biomedical Think-Tank about portfolio sweeps, student cohorts, clinical needs pilots, or studio partnerships.', contact)
-
+     'Contact Biomedical Think-Tank about partner university selection, student cohorts, clinical needs pilots, or studio partnerships.', contact)
 
 # ---------------------------------------------------------------- FORMS (Forminit: one backend form, tagged by fi-text-form)
 FORMINIT_ID = '3xdmg07hley'
@@ -988,7 +935,7 @@ def field(label, name, kind='text', req=False, hint='', full=False, **kw):
         opts = ''.join(f'<option>{o}</option>' for o in kw['options'])
         ctl = f'<select id="{fid}" name="{name}"{r}{desc}><option value="" selected disabled>Choose one</option>{opts}</select>'
     elif kind == 'file':
-        ctl = f'<input id="{fid}" type="file" name="{name}" accept=".pdf,.doc,.docx"{r}{desc} data-maxmb="25">'
+        ctl = f'<input id="{fid}" type="file" name="{name}" accept=".pdf,.doc,.docx"{r}{desc} data-maxmb="5">'
     else:
         ac = f' autocomplete="{kw["auto"]}"' if 'auto' in kw else ''
         ctl = f'<input id="{fid}" type="{kind}" name="{name}"{ac}{r}{desc}>'
@@ -1001,19 +948,14 @@ def checks(legend, name, options, kind='checkbox', req=False, full=True, extra='
 
 def form_page(fname, title, desc, h1, lead, side, form_body, form_label, multipart=False):
     enc = ' enctype="multipart/form-data"' if multipart else ''
-    body = f'''<section class="page-hero form-hero">
-  <div class="wrap">
-    <h1>{h1}</h1>
-    <p class="lead">{lead}</p>
-  </div>
-</section>
-<section class="section form-section">
+    body = head(h1, lead) + f'''
+<section class="sec">
   <div class="wrap form-grid">
     <form class="bmtt-form" action="https://forminit.com/f/{FORMINIT_ID}" method="POST"{enc} data-form data-forminit="{FORMINIT_ID}" data-next="{DOMAIN}/thanks.html" data-email="{EMAIL}">
       {hidden(form_label)}
       <div class="fields">{form_body}</div>
       <p class="form-note">Fields marked <span class="req">*</span> are required. We use what you send to follow up with you.</p>
-      <div class="btns"><button class="btn btn-primary" type="submit">Send</button></div>
+      <div class="btns"><button class="btn btn-ink" type="submit">Send</button></div>
       <p class="form-error" role="alert" hidden></p>
     </form>
     <aside class="form-side">{side}</aside>
@@ -1034,7 +976,7 @@ student_body = ''.join([
   checks('Do you have a team?', 'fi-radio-team', ['Yes, I have a team', 'I am looking for one', 'Not sure yet'], kind='radio'),
   field('Anything you are already working on?', 'fi-text-project', 'textarea', hint='An idea, a need you have seen, a capstone project. Optional.', full=True),
   field('How did you hear about BMTT?', 'fi-text-source', full=True),
-  field('Resume (optional)', 'fi-file-resume', 'file', hint='PDF or Word, up to 25 MB.', full=True),
+  field('Resume (optional)', 'fi-file-resume', 'file', hint='PDF or Word, up to 5 MB.', full=True),
 ])
 form_page('get-involved.html', 'Get engaged',
   'Student interest form for Biomedical Think-Tank. Undergraduate and graduate students in every year and major.',
@@ -1045,7 +987,7 @@ form_page('get-involved.html', 'Get engaged',
 
 PARTNER_TYPES = [('university', 'University or tech-transfer office'), ('department', 'Department or faculty'), ('clinical', 'Clinical or healthcare organization'), ('studio', 'Venture studio or investor'), ('industry', 'Industry or corporate'), ('other', 'Other')]
 PARTNER_INTERESTS = {
-  'university': ['A free portfolio sweep', 'A student cohort on campus', 'IP programming for students', 'Spinout support', 'Something else'],
+  'university': ['Partner university selection, 2027 to 2030', 'A portfolio review', 'A student cohort on campus', 'IP programming for students', 'Spinout support', 'Something else'],
   'department': ['A mission-plan workshop or guest lecture', 'An extracurricular cohort', 'A full course', 'Modules for an existing syllabus', 'Continuing capstone and senior design projects'],
   'clinical': ['Needs assessments', 'Market and IP landscape reports', 'Prototypes on selected needs', 'Hosting student shadowing', 'Pilot-site opportunities'],
   'studio': ['Foundation deal flow', 'Sharing our criteria', 'Co-building a venture', 'Mentoring or advising teams'],
@@ -1066,7 +1008,7 @@ form_page('partner-interest.html', 'Partner interest',
   'Partner interest form for universities, departments, clinical organizations, venture studios, and industry.',
   'Partner with BMTT.',
   'Tell us who you are and what you would like to explore. We will follow up by email.',
-  '<h3>Good to know</h3><ul class="ticks"><li><strong>No cost to get started</strong><span>BMTT&#8217;s return comes mainly from equity in the companies it helps build.</span></li><li><strong>Start small</strong><span>Most partnerships begin with one concrete, low-lift step.</span></li><li><strong>Non-confidential first</strong><span>Please do not send confidential information through this form.</span></li></ul><p class="small" style="margin-top:20px">Details by partner type are on the <a href="partners.html">Partners page</a>.</p>',
+  '<h3>Good to know</h3><ul class="ticks"><li><strong>No cost to get started</strong><span>BMTT&#8217;s return comes mainly from equity in the companies it helps build.</span></li><li><strong>Start small</strong><span>Most partnerships begin with one concrete, low-lift step.</span></li><li><strong>Non-confidential first</strong><span>Please do not send confidential information through this form.</span></li></ul><p class="small" style="margin-top:20px">Details by partner type are on the <a href="partners.html">Partners page</a>, and university selection is on the <a href="universities.html">For universities page</a>.</p>',
   partner_body, 'Partner interest')
 
 join_body = ''.join([
@@ -1077,7 +1019,7 @@ join_body = ''.join([
   checks('Which roles interest you?', 'fi-checkbox-roles[]', ['Advisory board', 'Venture partner', 'Program or operations manager', 'Mentor or subject-matter expert', 'Something else']),
   field('Availability', 'fi-select-availability', 'select', options=['A few hours a month', 'A few hours a week', 'Part time', 'Full time']),
   field('Background and what you would bring', 'fi-text-background', 'textarea', req=True, full=True),
-  field('Resume or CV', 'fi-file-resume', 'file', hint='PDF or Word, up to 25 MB.', full=True),
+  field('Resume or CV', 'fi-file-resume', 'file', hint='PDF or Word, up to 5 MB.', full=True),
 ])
 form_page('join.html', 'Join the team',
   'Express interest in advisory, venture partner, and program roles at Biomedical Think-Tank.',
@@ -1086,25 +1028,13 @@ form_page('join.html', 'Join the team',
   '<h3>What we look for</h3><ul class="ticks"><li><strong>Healthcare and life sciences depth</strong><span>clinical, regulatory, engineering, or commercial.</span></li><li><strong>Venture experience</strong><span>building, investing in, or advising early companies.</span></li><li><strong>A teaching instinct</strong><span>Much of the work is helping students do it themselves.</span></li></ul>',
   join_body, 'Join the team', multipart=True)
 
-page('thanks.html', 'Thank you', 'Your submission was received.', '''<section class="page-hero" style="min-height:52vh">
-  <div class="wrap">
-    <h1>Thanks. We have it.</h1>
-    <p class="lead">Your submission came through, and Parker reads every one. You will hear back by email from parker@biomedicalthinktank.com, so watch your inbox and spam folder. If anything is time-sensitive, write to that address directly.</p>
-    <div class="btns"><a class="btn btn-primary" href="index.html">Back to the home page</a><a class="btn btn-ghost" href="model.html">How BMTT works</a></div>
-  </div>
-</section>''')
 
-# ---------------------------------------------------------------- 404
-page('404.html', 'Page not found', 'The page you requested could not be found.', '''<section class="page-hero" style="border-bottom:0;min-height:50vh">
-  <div class="wrap">
-    <h1>This page isn&#8217;t on the shelf.</h1>
-    <p class="lead">The link may be out of date. Start from the home page or see how the studio works.</p>
-    <div class="btns"><a class="btn btn-primary" href="index.html">Go to the home page</a><a class="btn btn-ghost" href="model.html">See how it works</a></div>
-  </div>
-</section>''')
+page('thanks.html', 'Thank you', 'Your submission was received.', head('Thanks. We have it.', 'Your submission came through, and Parker reads every one. You will hear back by email from parker@biomedicalthinktank.com, so check your inbox and spam folder. If anything is time-sensitive, write to that address directly.', '<div class="btns"><a class="btn btn-ink" href="index.html">Back to the home page</a><a class="btn btn-line" href="model.html">How BMTT works</a></div>') + '<div style="height:96px"></div>')
 
-# ---------------------------------------------------------------- sitemap / robots
-pages = ['', 'model.html', 'students.html', 'partners.html', 'team.html', 'contact.html', 'get-involved.html', 'partner-interest.html', 'join.html']
+page('404.html', 'Page not found', 'The page you requested could not be found.', head('This page isn&#8217;t on the shelf.', 'The link may be out of date. Start from the home page or see how the studio works.', '<div class="btns"><a class="btn btn-ink" href="index.html">Go to the home page</a><a class="btn btn-line" href="model.html">See how it works</a></div>') + '<div style="height:96px"></div>')
+
+# ---------------------------------------------------------------- sitemap and robots
+pages = ['', 'model.html', 'universities.html', 'partners.html', 'students.html', 'team.html', 'contact.html', 'get-involved.html', 'partner-interest.html', 'join.html']
 with open(os.path.join(OUT, 'sitemap.xml'), 'w') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
             ''.join(f'  <url><loc>{DOMAIN}/{p}</loc></url>\n' for p in pages) + '</urlset>\n')

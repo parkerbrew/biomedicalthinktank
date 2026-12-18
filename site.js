@@ -23,19 +23,24 @@
   var years = document.querySelectorAll('[data-year]');
   for (var i = 0; i < years.length; i++) years[i].textContent = new Date().getFullYear();
 
-  // Funnel bars draw in once, when they reach the viewport
-  var funnels = document.querySelectorAll('.funnel, .track-steps, .steps4');
-  if ('IntersectionObserver' in window && !reduce) {
-    var fio = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); fio.unobserve(e.target); }
-      });
-    }, { threshold: 0.35 });
-    funnels.forEach(function (f) { fio.observe(f); });
-  } else {
-    funnels.forEach(function (f) { f.classList.add('in'); });
+  // The map is drawn at 1120px wide and scaled down to fit narrower columns
+  var maps = document.querySelectorAll('[data-map]');
+  function fitMaps() {
+    maps.forEach(function (m) {
+      var d = m.querySelector('.map-desk');
+      if (!d) return;
+      var w = m.clientWidth;
+      if (!w) return;
+      var s = Math.min(1, w / 1120);
+      d.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+      m.style.height = (1060 * s) + 'px';
+    });
   }
-
+  if (maps.length) {
+    fitMaps();
+    window.addEventListener('resize', fitMaps);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMaps);
+  }
 
   // Forms: partner-type questions, preselect from ?type=, file size check, single submit
   var form = document.querySelector('[data-form]');
@@ -80,7 +85,7 @@
       err.hidden = true;
       var files = form.querySelectorAll('input[type=file]');
       for (var f = 0; f < files.length; f++) {
-        var mb = Number(files[f].getAttribute('data-maxmb') || 25);
+        var mb = Number(files[f].getAttribute('data-maxmb') || 5);
         if (files[f].files[0] && files[f].files[0].size > mb * 1024 * 1024) {
           fail('That file is larger than ' + mb + ' MB. Attach a smaller PDF or Word file, or leave it off and mention it in your note.');
           files[f].focus();
@@ -111,25 +116,6 @@
         fail('Your form did not go through. Please try again in a minute.');
       });
     });
-  }
-
-  // Pathways: hovering or focusing a row swaps the preview panel
-  var paths = document.querySelector('[data-paths]');
-  if (paths) {
-    var links = paths.querySelectorAll('.path-list a');
-    var cards = paths.querySelectorAll('.preview > div');
-    function show(idx) {
-      for (var j = 0; j < links.length; j++) {
-        links[j].classList.toggle('on', j === idx);
-        cards[j].classList.toggle('on', j === idx);
-        cards[j].setAttribute('aria-hidden', j === idx ? 'false' : 'true');
-      }
-    }
-    links.forEach(function (a, idx) {
-      a.addEventListener('mouseenter', function () { show(idx); });
-      a.addEventListener('focus', function () { show(idx); });
-    });
-    show(0);
   }
 
   // Hero shelf: one team's slate, told in three paced steps.
