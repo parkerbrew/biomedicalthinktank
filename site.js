@@ -85,7 +85,7 @@
       err.hidden = true;
       var files = form.querySelectorAll('input[type=file]');
       for (var f = 0; f < files.length; f++) {
-        var mb = Number(files[f].getAttribute('data-maxmb') || 25);
+        var mb = Number(files[f].getAttribute('data-maxmb') || 5);
         if (files[f].files[0] && files[f].files[0].size > mb * 1024 * 1024) {
           fail('That file is larger than ' + mb + ' MB. Attach a smaller PDF or Word file, or leave it off and mention it in your note.');
           files[f].focus();

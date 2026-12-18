@@ -7,10 +7,10 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 DOMAIN = 'https://biomedicalthinktank.com'
 EMAIL = 'parker@biomedicalthinktank.com'
 BOOK = 'https://calendar.app.google/CxUqJc6fE9YNX5oQA'
-V = '30'  # cache-busting version for style.css and site.js
+V = '31'  # cache-busting version for style.css and site.js
 
-NAV = [('model.html', 'How it works'), ('universities.html', 'Universities'), ('partners.html', 'Partners'),
-       ('students.html', 'Students'), ('team.html', 'Team')]
+NAV = [('model.html', 'How it works'), ('universities.html', 'For universities'), ('partners.html', 'For partners'),
+       ('students.html', 'For students'), ('team.html', 'Team')]
 
 def header(active):
     items = ''.join(
@@ -390,7 +390,7 @@ FAQ = [
  ('How does BMTT make money?',
   ['BMTT earns equity in the ventures it co-founds, builds, or feeds out. Every route out leaves BMTT holding a position, which is what keeps the model free for universities and students. Where it fits, we also pursue non-dilutive funding such as SBIR and STTR to support specific technologies.']),
  ('Why focus on students?',
-  ['Campuses are full of capstone projects, thesis work, clinical observations, and prototypes with no route to market, and traditional tech transfer rarely touches early student work. Students are motivated, cost-efficient, and present in the clinical settings where needs surface. Trained in translation and markets before an idea is locked in, they start the pipeline earlier than any single course or competition can.']),
+  ['Campuses are full of capstone projects, thesis work, clinical observations, and prototypes with no route to market, and traditional tech transfer rarely touches early student work. Students bring fresh eyes and real motivation, and they are already in the labs and clinical settings where needs surface. Trained in translation and markets before an idea is locked in, they start the pipeline earlier than any single course or competition can.']),
  ('When should students get involved?',
   ['Any time. We recruit undergraduate and graduate students across all years and majors. Earlier students get more time with the process, and later students bring deeper technical and clinical experience. Either way, they leave with translational experience they can point to in applications and interviews.']),
  ('Do students have to co-found a company with BMTT?',
@@ -683,7 +683,7 @@ partner_secs = ''.join(f'''<section class="partner" id="{a}">
     {exchange(g, r)}
   </section>''' for a, t, d, b, ty, g, r in PARTNERS)
 
-partners = f'''{head('Partner with BMTT.', 'Most partnerships start with one concrete, low-lift step and grow from there. Universities and tech-transfer offices apply through our partner selection.', f'<nav class="jump" aria-label="Partner types" style="margin-top:28px"><a href="universities.html">Universities</a><a href="#departments">Departments and faculty</a><a href="#clinical">Clinical partners</a><a href="#studios">Venture studios</a><a href="students.html">Students</a></nav>')}
+partners = f'''{head('Partner with BMTT.', 'Most partnerships start with one concrete, low-lift step and grow from there. Universities and tech-transfer offices apply through our partner selection.', f'<nav class="jump" aria-label="Partner types" style="margin-top:28px"><a href="universities.html">For universities</a><a href="#departments">Departments and faculty</a><a href="#clinical">Clinical partners</a><a href="#studios">Venture studios</a><a href="students.html">Students</a></nav>')}
 
 <section class="sec">
   <div class="wrap">
@@ -837,7 +837,7 @@ people = ''.join(f'''<article class="person"><div class="av" aria-hidden="true">
 
 
 # ---------------------------------------------------------------- TEAM
-team = f'''{head('Built by people who have taken ideas from the lab to the market.', 'BMTT is led by a biomedical engineer and venture investor who has licensed university technology, built companies around it, and trained students to do the same.')}
+team = f'''{head('Built by people with rich translational history.', 'BMTT is led by a biomedical engineer and venture investor who has licensed university technology, built companies around it, and trained students to do the same.', cls=' compact')}
 
 <section class="sec">
   <div class="wrap">
@@ -935,7 +935,7 @@ def field(label, name, kind='text', req=False, hint='', full=False, **kw):
         opts = ''.join(f'<option>{o}</option>' for o in kw['options'])
         ctl = f'<select id="{fid}" name="{name}"{r}{desc}><option value="" selected disabled>Choose one</option>{opts}</select>'
     elif kind == 'file':
-        ctl = f'<input id="{fid}" type="file" name="{name}" accept=".pdf,.doc,.docx"{r}{desc} data-maxmb="25">'
+        ctl = f'<input id="{fid}" type="file" name="{name}" accept=".pdf,.doc,.docx"{r}{desc} data-maxmb="5">'
     else:
         ac = f' autocomplete="{kw["auto"]}"' if 'auto' in kw else ''
         ctl = f'<input id="{fid}" type="{kind}" name="{name}"{ac}{r}{desc}>'
@@ -976,7 +976,7 @@ student_body = ''.join([
   checks('Do you have a team?', 'fi-radio-team', ['Yes, I have a team', 'I am looking for one', 'Not sure yet'], kind='radio'),
   field('Anything you are already working on?', 'fi-text-project', 'textarea', hint='An idea, a need you have seen, a capstone project. Optional.', full=True),
   field('How did you hear about BMTT?', 'fi-text-source', full=True),
-  field('Resume (optional)', 'fi-file-resume', 'file', hint='PDF or Word, up to 25 MB.', full=True),
+  field('Resume (optional)', 'fi-file-resume', 'file', hint='PDF or Word, up to 5 MB.', full=True),
 ])
 form_page('get-involved.html', 'Get engaged',
   'Student interest form for Biomedical Think-Tank. Undergraduate and graduate students in every year and major.',
@@ -1008,7 +1008,7 @@ form_page('partner-interest.html', 'Partner interest',
   'Partner interest form for universities, departments, clinical organizations, venture studios, and industry.',
   'Partner with BMTT.',
   'Tell us who you are and what you would like to explore. We will follow up by email.',
-  '<h3>Good to know</h3><ul class="ticks"><li><strong>No cost to get started</strong><span>BMTT&#8217;s return comes mainly from equity in the companies it helps build.</span></li><li><strong>Start small</strong><span>Most partnerships begin with one concrete, low-lift step.</span></li><li><strong>Non-confidential first</strong><span>Please do not send confidential information through this form.</span></li></ul><p class="small" style="margin-top:20px">Details by partner type are on the <a href="partners.html">Partners page</a>, and university selection is on the <a href="universities.html">Universities page</a>.</p>',
+  '<h3>Good to know</h3><ul class="ticks"><li><strong>No cost to get started</strong><span>BMTT&#8217;s return comes mainly from equity in the companies it helps build.</span></li><li><strong>Start small</strong><span>Most partnerships begin with one concrete, low-lift step.</span></li><li><strong>Non-confidential first</strong><span>Please do not send confidential information through this form.</span></li></ul><p class="small" style="margin-top:20px">Details by partner type are on the <a href="partners.html">Partners page</a>, and university selection is on the <a href="universities.html">For universities page</a>.</p>',
   partner_body, 'Partner interest')
 
 join_body = ''.join([
@@ -1019,7 +1019,7 @@ join_body = ''.join([
   checks('Which roles interest you?', 'fi-checkbox-roles[]', ['Advisory board', 'Venture partner', 'Program or operations manager', 'Mentor or subject-matter expert', 'Something else']),
   field('Availability', 'fi-select-availability', 'select', options=['A few hours a month', 'A few hours a week', 'Part time', 'Full time']),
   field('Background and what you would bring', 'fi-text-background', 'textarea', req=True, full=True),
-  field('Resume or CV', 'fi-file-resume', 'file', hint='PDF or Word, up to 25 MB.', full=True),
+  field('Resume or CV', 'fi-file-resume', 'file', hint='PDF or Word, up to 5 MB.', full=True),
 ])
 form_page('join.html', 'Join the team',
   'Express interest in advisory, venture partner, and program roles at Biomedical Think-Tank.',
