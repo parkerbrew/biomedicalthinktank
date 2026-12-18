@@ -30,6 +30,10 @@ python3 -m http.server 8000
 
 After changing `style.css` or `site.js`, bump `V` near the top of `build/build.py` so visitors do not get a cached copy.
 
+## Links
+
+Pages are linked without `.html` (for example `/universities`). GitHub Pages serves `universities.html` at that address. The build script strips the extension from every internal link, so keep writing `name.html` in `build/build.py`. `model.html` is a redirect to `/how-it-works`.
+
 ## Design system
 
 - Type: Libre Franklin for headings and interface text, Source Serif 4 for reading text (both from Google Fonts).

@@ -9,7 +9,7 @@ EMAIL = 'parker@biomedicalthinktank.com'
 BOOK = 'https://calendar.app.google/CxUqJc6fE9YNX5oQA'
 V = '31'  # cache-busting version for style.css and site.js
 
-NAV = [('model.html', 'How it works'), ('universities.html', 'For universities'), ('partners.html', 'For partners'),
+NAV = [('how-it-works.html', 'How it works'), ('universities.html', 'For universities'), ('partners.html', 'For partners'),
        ('students.html', 'For students'), ('team.html', 'Team')]
 
 def header(active):
@@ -41,8 +41,8 @@ FOOTER = f'''<footer class="site-footer">
       <div>
         <h2>Studio</h2>
         <ul>
-          <li><a href="model.html">How it works</a></li>
-          <li><a href="model.html#faq">FAQ</a></li>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="how-it-works.html#faq">FAQ</a></li>
           <li><a href="team.html">Team</a></li>
           <li><a href="join.html">Join the team</a></li>
         </ul>
@@ -76,7 +76,7 @@ FOOTER = f'''<footer class="site-footer">
 
 def page(fname, title, desc, body, extra_head=''):
     full_title = title if fname == 'index.html' else f'{title} | Biomedical Think-Tank'
-    url = DOMAIN + '/' + ('' if fname == 'index.html' else fname)
+    url = DOMAIN + '/' + ('' if fname == 'index.html' else fname[:-5])
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -114,6 +114,11 @@ def page(fname, title, desc, body, extra_head=''):
 </body>
 </html>
 '''
+    # clean URLs: GitHub Pages serves /page for page.html, so link without the extension
+    html = re.sub(r'(href|data-next)="(?:https://biomedicalthinktank\.com/)?([a-z0-9-]+)\.html',
+                  lambda m: f'{m.group(1)}="/' + ('' if m.group(2) == 'index' else m.group(2)), html)
+    # assets load from the site root so pages at any path (like the 404 page) find them
+    html = re.sub(r'(href|src|srcset)="(?!https?:|mailto:|/|#)([^"]+\.(?:css|js|png|webp)[^"]*)"', r'\1="/\2"', html)
     # house style: no em dashes anywhere
     assert '\u2014' not in html and '&mdash;' not in html and '&#8212;' not in html, f'em dash in {fname}'
     with open(os.path.join(OUT, fname), 'w') as f:
@@ -255,7 +260,7 @@ home = f'''<section class="home-hero">
   <div class="wrap">
     {sec_head('Three ways we put a university&#8217;s talent to work', 'Ventures start beside clinicians or inside the patent portfolio. Where the two meet, clinical needs point faculty research and existing IP at problems worth solving.')}
     <div class="ways">{ways}</div>
-    <p class="more"><a class="textlink" href="model.html#map">See the full map of how it works</a></p>
+    <p class="more"><a class="textlink" href="how-it-works.html#map">See the full map of how it works</a></p>
   </div>
 </section>
 
@@ -557,7 +562,7 @@ model = f'''{head('How BMTT works', 'Students start in two places: beside clinic
 
 {CTA}'''
 
-page('model.html', 'How it works',
+page('how-it-works.html', 'How it works',
      'How BMTT works: students start in the clinic and in the university portfolio, and what they find becomes ventures through a self-paced program, a hands-on studio, gate reviews, and four ways out.',
      model, '\n' + FAQ_LD)
 
@@ -819,7 +824,7 @@ students = f'''{head('Learn translation by building a company.', 'BMTT teaches s
     </div>
     <div class="btns">
       <a class="btn btn-white" href="get-involved.html">Get engaged</a>
-      <a class="btn btn-line-white" href="model.html">How BMTT works</a>
+      <a class="btn btn-line-white" href="how-it-works.html">How BMTT works</a>
     </div>
   </div>
 </section>'''
@@ -1029,15 +1034,22 @@ form_page('join.html', 'Join the team',
   join_body, 'Join the team', multipart=True)
 
 
-page('thanks.html', 'Thank you', 'Your submission was received.', head('Thanks. We have it.', 'Your submission came through, and Parker reads every one. You will hear back by email from parker@biomedicalthinktank.com, so check your inbox and spam folder. If anything is time-sensitive, write to that address directly.', '<div class="btns"><a class="btn btn-ink" href="index.html">Back to the home page</a><a class="btn btn-line" href="model.html">How BMTT works</a></div>') + '<div style="height:96px"></div>')
+page('thanks.html', 'Thank you', 'Your submission was received.', head('Thanks. We have it.', 'Your submission came through, and Parker reads every one. You will hear back by email from parker@biomedicalthinktank.com, so check your inbox and spam folder. If anything is time-sensitive, write to that address directly.', '<div class="btns"><a class="btn btn-ink" href="index.html">Back to the home page</a><a class="btn btn-line" href="how-it-works.html">How BMTT works</a></div>') + '<div style="height:96px"></div>')
 
-page('404.html', 'Page not found', 'The page you requested could not be found.', head('This page isn&#8217;t on the shelf.', 'The link may be out of date. Start from the home page or see how the studio works.', '<div class="btns"><a class="btn btn-ink" href="index.html">Go to the home page</a><a class="btn btn-line" href="model.html">See how it works</a></div>') + '<div style="height:96px"></div>')
+page('404.html', 'Page not found', 'The page you requested could not be found.', head('This page isn&#8217;t on the shelf.', 'The link may be out of date. Start from the home page or see how the studio works.', '<div class="btns"><a class="btn btn-ink" href="index.html">Go to the home page</a><a class="btn btn-line" href="how-it-works.html">See how it works</a></div>') + '<div style="height:96px"></div>')
 
 # ---------------------------------------------------------------- sitemap and robots
-pages = ['', 'model.html', 'universities.html', 'partners.html', 'students.html', 'team.html', 'contact.html', 'get-involved.html', 'partner-interest.html', 'join.html']
+pages = ['', 'how-it-works', 'universities', 'partners', 'students', 'team', 'contact', 'get-involved', 'partner-interest', 'join']
 with open(os.path.join(OUT, 'sitemap.xml'), 'w') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
             ''.join(f'  <url><loc>{DOMAIN}/{p}</loc></url>\n' for p in pages) + '</urlset>\n')
 with open(os.path.join(OUT, 'robots.txt'), 'w') as f:
     f.write(f'User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n')
+# the old How it works address forwards to the new one
+with open(os.path.join(OUT, 'model.html'), 'w') as f:
+    f.write('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>How it works | Biomedical Think-Tank</title>'
+            f'<link rel="canonical" href="{DOMAIN}/how-it-works"><meta name="robots" content="noindex">'
+            '<meta http-equiv="refresh" content="0; url=/how-it-works">'
+            '<script>location.replace("/how-it-works"+location.hash)</script></head>'
+            '<body><p><a href="/how-it-works">How it works has moved here.</a></p></body></html>\n')
 print('built')
